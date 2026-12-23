@@ -72,6 +72,7 @@ npm start
 - [Библиотека „осцилоскоп“ и поређење са SFML-ом](dokumentacija/biblioteka.md)
 - [Повезивање плоче и осцилоскопа, CubeMX](dokumentacija/ploca-i-osciloskop.md)
 - [Како се Србин++ преводи у C++](dokumentacija/prevod-u-cpp.md)
+- [Упутство за Claude пројекат](dokumentacija/claude-projekat.md): цео језик и библиотека у једној датотеци, за лепљење у инструкције пројекта
 
 ## Шта је где
 

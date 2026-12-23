@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { proveri } from '../jezik/provera.js';
+import { REZERVISANE, KONTEKSTUALNE, TIPOVI, UGRADJENO } from '../jezik/reci.js';
 import { koren, citaj, moduli } from './pomoc.js';
 
 const spisak = ['README.md', ...fs.readdirSync(path.join(koren, 'dokumentacija')).filter((f) => f.endsWith('.md')).map((f) => `dokumentacija/${f}`)];
 const omotaj = (kod) => {
-  const prva = kod.match(/^\s*([\p{L}]+)/u)?.[1];
+  const prva = kod.match(/^\s*(?:\{[^$][^}]*\}\s*)?([\p{L}]+)/u)?.[1];
   if (['програм', 'модул'].includes(prva)) return { kod, ceo: true };
   if (['тип', 'конст', 'пром', 'функција', 'процедура', 'оператор', 'користи'].includes(prva)) return { kod: `програм П;\n${kod}\nпочетак крај.` };
   return { kod: `програм П;\nпочетак\n${kod}\nкрај.` };
@@ -27,4 +28,10 @@ test('везе међу упутствима воде до постојећих 
   for (const f of spisak) for (const [, veza] of citaj(f).matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) {
     assert.ok(fs.existsSync(path.join(koren, path.dirname(f), decodeURIComponent(veza))), `${f}: ${veza}`);
   }
+});
+
+test('упутство за Claude пројекат помиње све речи језика и све из модула', () => {
+  const reci = new Set(citaj('dokumentacija/claude-projekat.md').toLowerCase().match(/[\p{L}\p{N}_]+/gu));
+  const sve = [...[REZERVISANE, KONTEKSTUALNE, TIPOVI, UGRADJENO].flatMap(Object.keys), ...Object.values(moduli).flatMap((m) => m.simboli.map((s) => s.ime))];
+  assert.deepEqual(sve.filter((r) => /^[\p{L}_]/u.test(r) && !reci.has(r)), []);
 });
