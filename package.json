@@ -1,0 +1,10 @@
+{
+  "name": "srbin-plus-plus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Србин++: програмски језик на српској ћирилици, са структуром Паскала",
+  "scripts": {
+    "provere": "node --test testovi/*.test.js"
+  }
+}

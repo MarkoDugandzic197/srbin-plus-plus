@@ -1,0 +1,121 @@
+/*SLOVA*/
+/* Боје су са предње плоче аналогног осцилоскопа: плаво кућиште, топла сива плоча, папир за код. */
+:root {
+  color-scheme: light dark;
+  --kuciste: light-dark(#1f5878, #163a4e);
+  --na-kucistu: #f4f1e6;
+  --ploca: light-dark(#dedbd0, #262a29);
+  --papir: light-dark(#fcfbf6, #171b1b);
+  --mastilo: light-dark(#1b2325, #e6e6de);
+  --bledo: light-dark(#5a5e58, #a2a89f);
+  --crta: light-dark(#bfbbad, #3d4341);
+  --red: light-dark(#f1eee2, #1f2424);
+  --izbor: light-dark(#bcd6e4, #2b5165);
+  --greska: light-dark(#b3261e, #ff8a80);
+  --upozorenje: light-dark(#8a5a00, #f0bd5e);
+  --dobro: light-dark(#0b6b4b, #6fdcae);
+  --k-rec: light-dark(#14507a, #82c4ee);
+  --k-tip: light-dark(#0a6a62, #72d6c4);
+  --k-niska: light-dark(#a03d0c, #f2a878);
+  --k-broj: light-dark(#8a2459, #ec9cc0);
+  --k-komentar: light-dark(#6a6b5f, #8f968c);
+  --k-cpp: light-dark(#6f4e00, #dcc06c);
+  --k-biblioteka: light-dark(#4b3b9b, #b9acf5);
+  --slova: "Fira Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --kod: "Fira Code", Consolas, "DejaVu Sans Mono", monospace;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100% }
+body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--ploca); color: var(--mastilo); font: 16px/1.4 var(--slova); overflow: hidden }
+button, input { font: inherit; color: inherit }
+button { border: 0; background: none; padding: 0; cursor: pointer }
+:focus-visible { outline: 2px solid var(--k-rec); outline-offset: 2px }
+[hidden] { display: none !important }
+
+header { background: var(--kuciste); color: var(--na-kucistu); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 6px 14px }
+header :focus-visible { outline-color: #fff }
+h1 { margin: 0; font-size: 23px; font-weight: 700; display: flex; align-items: center; gap: 9px; line-height: 1 }
+h1 span { margin-left: -9px }
+h1 svg { width: 34px; fill: #0e1f1b; stroke: #f4f1e6; stroke-width: 1.4 }
+h1 path { fill: none; stroke: #7dffc4; stroke-width: 1.5 }
+header nav, .desno { display: flex; flex-wrap: wrap; align-items: center; gap: 2px }
+.desno { margin-left: auto }
+header button { min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 600 }
+header button:hover, header button[aria-expanded=true] { background: #ffffff24 }
+#pismo { display: flex; align-items: center; gap: 8px }
+#pismo i { width: 34px; height: 20px; border-radius: 10px; background: #00000055; position: relative; flex: none }
+#pismo i::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 14px; border-radius: 50%; background: #d8d5ca; transition: transform .12s }
+#pismo[aria-checked=true] i { background: #f4f1e6 }
+#pismo[aria-checked=true] i::after { transform: translateX(14px); background: #1f5878 }
+
+main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px }
+main.bez-podsetnika { grid-template-columns: minmax(0, 1fr) }
+main.bez-podsetnika aside { display: none }
+#rad { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; background: var(--papir) }
+#kartice { display: flex; overflow-x: auto; background: var(--ploca); padding: 6px 8px 0; gap: 3px }
+.kartica { display: flex; align-items: center; flex: none; border-radius: 7px 7px 0 0; color: var(--bledo) }
+.kartica[data-aktivna] { background: var(--papir); color: var(--mastilo) }
+.kartica button { min-height: 36px }
+.kartica button:first-child { padding: 0 4px 0 14px; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.kartica button:last-child { width: 30px; font-size: 18px; border-radius: 6px }
+.kartica button:last-child:hover { background: var(--red); color: var(--mastilo) }
+.kartica .menjano::after { content: " •"; color: var(--greska) }
+#uredjivac { overflow: hidden }
+footer { display: flex; justify-content: space-between; gap: 16px; background: var(--ploca); padding: 0 14px; font-size: 15px }
+footer > * { min-height: 34px; display: flex; align-items: center }
+#stanje { font-weight: 600; color: var(--dobro) }
+#stanje[data-t=greska] { color: var(--greska) }
+#stanje[data-t=upozorenje] { color: var(--upozorenje) }
+#mesto { color: var(--bledo); font-variant-numeric: tabular-nums }
+#problemi { max-height: 30vh; overflow: auto; border-top: 1px solid var(--crta); background: var(--papir) }
+#problemi button { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); width: 100%; text-align: start; padding: 7px 14px; line-height: 1.35 }
+#problemi button:hover { background: var(--red) }
+#problemi b { font-weight: 600; color: var(--greska) }
+#problemi [data-t=upozorenje] b { color: var(--upozorenje) }
+
+aside { background: var(--ploca); border-left: 1px solid var(--crta); display: grid; grid-template-rows: auto minmax(0, 1fr) }
+#trazi { margin: 10px 12px; min-height: 40px; padding: 0 12px; border: 1px solid var(--crta); border-radius: 7px; background: var(--papir) }
+#spisak { overflow: auto; padding-bottom: 20px }
+#spisak summary { padding: 8px 14px; font-weight: 700; font-size: 17px; cursor: pointer; position: sticky; top: 0; background: var(--ploca); z-index: 1 }
+#spisak .rec { display: block; width: 100%; text-align: start; padding: 6px 14px 8px }
+#spisak .rec:not(:has(small)) { padding-block: 2px }
+#spisak .rec:hover { background: var(--papir) }
+#spisak code { font: 13.5px/1.45 var(--kod); font-feature-settings: "calt" 0; color: var(--k-rec); overflow-wrap: anywhere; display: block }
+#spisak .rec[data-v=tip] code { color: var(--k-tip); font-weight: 600 }
+#spisak .rec[data-v=clan] { padding-left: 28px }
+#spisak .rec[data-v=clan] code, #spisak .rec[data-v=potprogram] code, #spisak .rec[data-v=konstanta] code { color: var(--k-biblioteka) }
+#spisak summary small { font-weight: 400 }
+#spisak small { font-size: 14.5px; color: var(--bledo); display: block }
+#spisak .nema { padding: 8px 14px; color: var(--bledo) }
+
+#iskakac { position: fixed; z-index: 20; background: var(--papir); border: 1px solid var(--crta); border-radius: 9px; box-shadow: 0 10px 30px #0004; padding: 6px; max-width: min(440px, calc(100vw - 24px)); max-height: 75vh; overflow: auto }
+#iskakac button { display: block; width: 100%; text-align: start; padding: 9px 12px; border-radius: 6px }
+#iskakac button:hover, #iskakac button:focus-visible { background: var(--red) }
+#iskakac small { display: block; color: var(--bledo); font-size: 14.5px }
+#iskakac .slova { padding: 8px 12px }
+#iskakac .slova p { margin: 0 0 10px }
+#iskakac .slova p:last-child { margin: 12px 0 0 }
+#iskakac .slova div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
+#iskakac .slova span { background: var(--red); border-radius: 6px; padding: 6px 8px; font: 15px var(--kod); font-feature-settings: "calt" 0; display: flex; justify-content: space-between }
+dialog { border: 1px solid var(--crta); border-radius: 11px; background: var(--papir); color: inherit; padding: 20px; max-width: 400px }
+dialog::backdrop { background: #0007 }
+dialog p { margin: 0 0 16px; font-size: 18px }
+dialog div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end }
+dialog button { min-height: 42px; padding: 0 16px; border-radius: 7px; background: var(--red); font-weight: 600 }
+dialog button:last-child { background: var(--kuciste); color: var(--na-kucistu) }
+#obavestenje { position: fixed; bottom: 48px; left: 50%; translate: -50% 0; background: var(--mastilo); color: var(--papir); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 30; max-width: calc(100vw - 32px) }
+#obavestenje.vidi { opacity: 1 }
+
+@media (max-width: 900px) {
+  main, main.bez-podsetnika { grid-template-columns: minmax(0, 1fr) }
+  aside { position: fixed; inset: auto 0 0 0; height: 62vh; border-left: 0; border-top: 2px solid var(--kuciste); z-index: 10; box-shadow: 0 -8px 30px #0005 }
+  h1 { font-size: 20px }
+  header { gap: 0 10px; padding: 4px 8px }
+  header nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto }
+  header nav button { flex: none }
+  header button { padding: 0 9px }
+  #pismo span { display: none }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
