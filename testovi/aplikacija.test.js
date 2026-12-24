@@ -347,6 +347,13 @@ test('апликација', opcije, async (t) => {
       await p.click('#posalji');
       await p.waitForSelector('#izlaz-stanje >> text=C++ преводилац је нашао грешку.');
       assert.match(await p.textContent('#problemi'), /Ред 4.*C\+\+: 'nepostoji' was not declared/);
+      assert.match(await p.textContent('#mesto'), /^Ред 4,/);
+      // Поновно слање истог програма не удваја грешку.
+      const broj = await p.locator('#problemi button').count();
+      await p.click('#posalji');
+      await p.waitForFunction(() => window.lazno.pozivi.filter((x) => x.includes('compile')).length === 2);
+      await p.waitForSelector('#izlaz-stanje >> text=C++ преводилац је нашао грешку.');
+      assert.equal(await p.locator('#problemi button').count(), broj);
       await p.kraj();
     }),
     t.test('подсетник се претражује и латиницом и Паскалом, и убацује реч', async () => {

@@ -13,7 +13,7 @@ const POMOC = [
   [/ensure the device is correctly connected|not found[\s\S]*mounted|Unable to find device/i, 'Плоча није нађена као USB диск. Прикључи је USB каблом у конектор на ST-LINK делу плоче, сачекај да се појави диск NOD_H533RE, па пошаљи поново.'],
   [/STM32CubeProgrammer not found|STM32_Programmer_CLI.*not found/i, 'За овај начин слања треба инсталирати STM32CubeProgrammer са сајта st.com. Без њега ради „USB диск плоче“.'],
   [/Permission denied.*tty|cannot open port.*denied/i, 'Систем не дозвољава приступ порту. На Linux-у додај свог корисника у групу dialout, па се поново пријави.'],
-  [/no space left/i, 'На диску нема места: алати и језгро траже око 2 GB.'],
+  [/no space left/i, 'На диску нема места: алати и језгро траже око 3 GB.'],
 ];
 
 /**
@@ -66,7 +66,7 @@ export function napraviSlanje({ $, pamti, pitaj, uPrevod, skicaOd, priGresci }) 
   async function alatiSpremni() {
     stanje('Проверавам алате…');
     if ((alatiRade ||= (await arduino.alati()).dobro)) return true;
-    const o = await pitaj('Први пут треба инсталирати arduino-cli и STM32duino, исте алате које користи Arduino IDE. Преузима се око 400 MB, а на диску заузимају око 2 GB.', ['Одустани', 'Инсталирај']);
+    const o = await pitaj('Први пут треба инсталирати arduino-cli и STM32duino, исте алате које користи Arduino IDE. Преузима се око 400 MB, а на диску заузимају око 3 GB.', ['Одустани', 'Инсталирај']);
     if (o !== 'Инсталирај') { stanje('Алати нису инсталирани.'); return false; }
     stanje('Инсталирам алате…');
     await arduino.instaliraj();

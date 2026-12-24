@@ -327,13 +327,14 @@ $('preuzmi').onclick = preuzmiKod;
 const slanje = napraviSlanje({
   $, pamti, pitaj, skicaOd: skica,
   // На плочу се шаље Arduino превод и кад се гледа код за CubeIDE: програм је исти.
-  async uPrevod() { const r = await prevediOtvoreni('arduino'); if (!r) prikaziGreske(); return r; },
+  async uPrevod() { const r = await prevediOtvoreni('arduino'); if (r) greskePrevoda = null; else prikaziGreske(); return r; },
   priGresci({ izvor, modul, poruka }) {
     if (!izvor || modul) return;
     const red = u.view.state.doc.line(Math.min(izvor, u.view.state.doc.lines)), tekst = tekstDok(aktivan);
     if (greskePrevoda?.tekst !== tekst) greskePrevoda = { tekst, lista: [] };
     greskePrevoda.lista.push({ od: red.from + red.text.search(/\S|$/), do: red.to, tezina: 'greska', poruka: `C++: ${poruka}`, modul: null });
     u.proveriOpet(); otvoriProbleme(true);
+    if (greskePrevoda.lista.length === 1) idiNaGresku(greskePrevoda.lista[0]);
   },
 });
 
