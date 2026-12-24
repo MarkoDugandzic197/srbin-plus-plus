@@ -10,7 +10,7 @@ async function dovuci(ime) {
   const d = DATOTEKE[ime];
   if (!d) return undefined;
   const r = await fetch(new URL(d.put, self.location.href));
-  if (!r.ok) throw new Error(`Датотека ${d.put} није стигла (${r.status}).`);
+  if (!r.ok) throw new Error(`датотека ${d.put} није стигла (${r.status}). Ако је страница отворена преко јавне везе, сајт је не даје гостима. Тада емулатор може да се покрене са рачунара: github.com/MarkoDugandzic197/srbin-plus-plus, фасцикла emulator.`);
   const broj = new TransformStream({ transform(deo, k) {
     stiglo += deo.byteLength;
     if (performance.now() - javljeno > 60) { javljeno = performance.now(); postMessage({ tip: 'napredak', stiglo: Math.min(stiglo, ukupno), ukupno }); }

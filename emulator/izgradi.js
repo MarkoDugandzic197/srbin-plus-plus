@@ -67,7 +67,7 @@ print(json.dumps([prevedi(t, '${cilj}', m) for t in json.load(sys.stdin)]))`], {
       if (r.poruke.length) console.warn(`${naslov} (${cilj}):`, r.poruke.map((p) => p.poruka).join('; '));
       fs.writeFileSync(f, r.elf);
     }
-    const ime = `primer-${h}.wasm`; // наставак који сваки сервер уме да пошаље
+    const ime = `primer-${h}.elf`;
     fs.copyFileSync(f, path.join(van, ime)); bajtova += fs.statSync(f).size;
     GOTOVO[h] = ime;
   }
@@ -78,7 +78,7 @@ print(json.dumps([prevedi(t, '${cilj}', m) for t in json.load(sys.stdin)]))`], {
 // ---- датотеке преводиоца ----
 function datotekeClanga() {
   const DATOTEKE = {};
-  for (const [ime, put, izvor] of [['llvm.core.wasm', 'clang.wasm', null], ...[2, 3, 4].map((n) => [`llvm.core${n}.wasm`, `clang${n}.wasm`, null]), ['llvm-resources.tar', 'biblioteke.wasm', 'paket/biblioteke.tar.gz']]) {
+  for (const [ime, put, izvor] of [['llvm.core.wasm', 'clang.wasm.gz', null], ...[2, 3, 4].map((n) => [`llvm.core${n}.wasm`, `clang${n}.wasm`, null]), ['llvm-resources.tar', 'biblioteke.tar.gz', 'paket/biblioteke.tar.gz']]) {
     const cilj = path.join(van, put), veliko = ime === 'llvm.core.wasm', polazno = izvor ? path.join(ovde, izvor) : path.join(CLANG, ime);
     if (veliko && !(fs.existsSync(cilj) && fs.statSync(cilj).mtimeMs > fs.statSync(polazno).mtimeMs)) fs.writeFileSync(cilj, zlib.gzipSync(fs.readFileSync(polazno), { level: 9 }));
     else if (!veliko) fs.copyFileSync(polazno, cilj);

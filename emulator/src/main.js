@@ -249,11 +249,12 @@ const napravi = (cilj, datoteke) => new Promise((g) => { const id = ++brojPosla;
 async function otisak(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, '0')).join(''); }
 
 /** Програм из картице у .elf: из памћења, из већ преведених примера, или преко Clang-а. */
-async function uElf(cilj, datoteke) {
+async function uElf(cilj, datoteke, samoGotov) {
   const kljuc = JSON.stringify([cilj, datoteke]);
   if (gotoviElf.kljuc === kljuc) return { uredu: true, elf: gotoviElf.elf, poruke: [], napomene: [], ponovo: true };
   let r = null;
   try { const f = GOTOVO[await otisak(kljuc)]; if (f) { const o = await fetch(f); if (o.ok) r = { uredu: true, elf: new Uint8Array(await o.arrayBuffer()), poruke: [], napomene: [], ponovo: true }; } } catch { /* превешће се */ }
+  if (!r && samoGotov) return null; // на страници без преведених примера: преводилац се не довлачи док га корисник не затражи
   r ??= await napravi(cilj, datoteke);
   if (r.uredu) gotoviElf = { kljuc, elf: r.elf };
   return r;
@@ -274,8 +275,10 @@ async function pokreni({ samo = false } = {}) {
     }
     const datoteke = kod.datoteke(cilj), prevod = kod.prevod(cilj);
     if (prevod?.cubemx) datoteke['srb_rucke.cpp'] = prevod.cubemx;
-    const r = await uElf(cilj, datoteke);
-    if (r.tip === 'greska') { neuspeh(); poruka('greska', `Преводилац није успео: ${r.poruka}`); return; }
+    const r = await uElf(cilj, datoteke, samo);
+    if (!r) { stanje('', 'Притисни „Покрени“'); return; }
+    if (r.tip === 'greska') { clang?.terminate(); clang = null; neuspeh(); // следећи пут из почетка
+      poruka('greska', `Преводилац није успео: ${r.poruka}`); return; }
     const mape = prevod?.mape ?? {}, lista = [];
     for (const g of r.poruke) {
       const t = naSrpskom(g.poruka), red = mape[g.ime]?.[g.red - 1];

@@ -119,9 +119,10 @@ before(async () => {
 });
 after(async () => { await pregledac?.close(); server?.close(); });
 
-async function strana(o = {}) {
+async function strana(o = {}, pre) {
   const c = await pregledac.newContext({ viewport: { width: 1280, height: 820 }, ...o }), p = await c.newPage(), greske = [];
   p.on('pageerror', (g) => greske.push(g.message));
+  await pre?.(p);
   await p.goto(adresa); await p.waitForSelector('#u-pas .cm-content');
   p.kod = (l) => p.evaluate((x) => { document.getElementById(`j-${x}`).click(); return [...document.querySelectorAll(`#${x === 'srbin' ? 'u-pas' : 'u-cpp'} .cm-line`)].map((r) => r.textContent).join('\n').trim(); }, l);
   p.unesi = async (l, t) => { await p.click(`#j-${l}`); await p.locator(l === 'srbin' ? '#u-pas .cm-content' : '#u-cpp .cm-content').focus(); await p.keyboard.press('Control+A'); await p.evaluate((x) => { const d = new DataTransfer(); d.setData('text/plain', x); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, t); };
@@ -233,5 +234,13 @@ test('страница: отварање и преузимање датотек�
   assert.equal(await p.getAttribute('#zvuk', 'aria-pressed'), 'true'); await p.click('#zvuk'); assert.equal(await p.getAttribute('#zvuk', 'aria-pressed'), 'false');
   await p.click('#pauza'); assert.match(await p.textContent('#stanje'), /[Пп]ауза|застала|заустављена/); await p.click('#stani'); assert.match(await p.textContent('#stanje'), /искључена/);
   const pre = (await p.locator('#kod').boundingBox()).width; await p.focus('#razdelnik'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); assert.ok((await p.locator('#kod').boundingBox()).width > pre);
+  await p.kraj();
+});
+test('страница: ради и кад на серверу нема унапред преведених примера', opcije, async () => {
+  let clang = 0;
+  const p = await strana({}, async (p) => { await p.route('**/primer-*.elf', (r) => r.fulfill({ status: 404 })); p.on('request', (z) => { if (z.url().endsWith('clang.wasm.gz')) clang++; }); });
+  await p.waitForFunction(() => /Притисни „Покрени“/.test(document.getElementById('stanje').textContent));
+  assert.equal(clang, 0, 'преводилац се не преузима сам од себе');
+  await p.click('#pokreni'); await p.radi(); assert.equal(clang, 1); assert.match(await p.textContent('#poruke'), /Преведено за Arduino IDE за/);
   await p.kraj();
 });
