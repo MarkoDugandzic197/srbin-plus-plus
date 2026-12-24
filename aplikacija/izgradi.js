@@ -1,23 +1,29 @@
 // Склапа апликацију у једну HTML датотеку: код, изглед, слова, модуле и примере.
 import { build } from 'esbuild';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { zakrpi } from './src/python.js';
 
 const ovde = new URL('.', import.meta.url), koren = new URL('../', ovde);
 const citaj = (put, od = ovde) => readFileSync(new URL(put, od), 'utf8');
-const srb = (dir) => readdirSync(new URL(dir, koren)).filter((f) => f.normalize().endsWith('.срб')).sort().map((f) => [basename(f.normalize(), '.срб'), citaj(dir + encodeURIComponent(f), koren)]);
+const svi = (dir, kraj) => readdirSync(new URL(dir, koren)).filter((f) => kraj.test(f)).sort().map((f) => [f.normalize(), citaj(dir + encodeURIComponent(f), koren)]);
+const srb = (dir) => svi(dir, /\.txt$/).map(([f, tekst]) => [f.slice(0, -4), tekst]);
+const upy = new URL('node_modules/@micropython/micropython-webassembly-pyscript/', ovde);
 
 const podaci = {
   moduli: () => Object.fromEntries(srb('moduli/')),
   // Опис примера је први коментар у датотеци; редни број служи само за редослед.
   primeri: () => Object.fromEntries(srb('primeri/').map(([ime, tekst]) => [ime.replace(/^\d+-/, ''), { opis: tekst.match(/\{([^$}][^}]*)\}/)?.[1].trim().split(/(?<=\.)\s/)[0].replace(/\s+/g, ' ') ?? '', tekst }])),
+  biblioteka: () => Object.fromEntries(svi('biblioteka/', /\.[ch]pp$/)),
+  python: () => Object.fromEntries(svi('prevodilac/', /\.py$/).filter(([f]) => f !== '__main__.py')),
 };
 const r = await build({
   entryPoints: [new URL('src/main.js', ovde).pathname], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', charset: 'utf8', legalComments: 'none',
-  nodePaths: [new URL('node_modules', ovde).pathname],
+  nodePaths: [new URL('node_modules', ovde).pathname], loader: { '.wasm': 'binary' },
+  external: ['node:*'], define: { 'import.meta.url': '"file:///"' }, // део MicroPython-а који важи само за Node
   plugins: [{
     name: 'srbin', setup(b) {
       b.onResolve({ filter: /^srbin:/ }, (a) => ({ path: a.path.slice(6), namespace: 'srbin' }));
+      b.onLoad({ filter: /^micropython$/, namespace: 'srbin' }, () => ({ contents: zakrpi(citaj('micropython.mjs', upy)), loader: 'js' }));
       b.onLoad({ filter: /.*/, namespace: 'srbin' }, (a) => ({ contents: JSON.stringify(podaci[a.path]()), loader: 'json' }));
     },
   }],

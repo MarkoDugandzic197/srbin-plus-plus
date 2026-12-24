@@ -15,6 +15,7 @@
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
     "@codemirror/lint": "6.9.8",
     "@codemirror/search": "6.7.3",
     "@codemirror/state": "6.7.6",
@@ -22,6 +23,7 @@
     "@fontsource/fira-code": "5.3.1",
     "@fontsource/fira-sans-condensed": "5.3.1",
     "@lezer/highlight": "1.2.5",
+    "@micropython/micropython-webassembly-pyscript": "1.29.0-6",
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2"

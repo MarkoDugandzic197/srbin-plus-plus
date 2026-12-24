@@ -1,8 +1,11 @@
-// Србин++: плоча NUCLEO-H533RE. Одговара модулу moduli/плоча.срб.
+// Србин++: плоча NUCLEO-H533RE. Одговара модулу moduli/плоча.txt.
 #pragma once
 #include "srb_osnova.hpp"
 
 #ifndef SRB_RACUNAR  // на рачунару (провере) нема HAL-а
+#ifndef STM32H533xx
+#error "Модули плоча и осцилоскоп раде само на плочи NUCLEO-H533RE."
+#endif
 #include "stm32h5xx_hal.h"
 #endif
 

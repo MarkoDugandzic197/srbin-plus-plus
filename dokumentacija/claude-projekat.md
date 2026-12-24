@@ -10,7 +10,8 @@ Izvorni kod jezika, biblioteke i aplikacije: https://github.com/MarkoDugandzic19
 - Drži se samo onoga što piše u ovom uputstvu. Ako nečega nema u spisku, nemoj da izmišljaš funkciju: napiši je sam u jeziku Србин++ ili reci da ne postoji.
 - Programe piši cele, od `програм` do `крај.`, da mogu da ih nalepim u aplikaciju. Kad menjaš postojeći program, dovoljan je izmenjeni deo, uz napomenu gde ide.
 - **Pre slanja proveri pismo svake reči.** Slova а, е, о, р, с, х, ј, к, м, т, н, в izgledaju isto u oba pisma, a mešanje je greška.
-- **Kompajler još ne postoji.** Aplikacija Србин++ proverava samo pisanje i imena, ne i tipove. Zato sam pazi na tipove i nemoj da tvrdiš da je program pokrenut. Ako hoću da ga isprobam na ploči, treba ručno da se prevede u C++ (poslednji odeljak).
+- **Kompajler postoji i nalazi se u aplikaciji Србин++.** Dugme *Преведи* proverava i tipove, pa pravi C++ za Arduino IDE (STM32duino) ili STM32CubeIDE, a *Пошаљи на плочу* šalje program na ploču iz instalirane aplikacije. Ti ga ne možeš pokrenuti, zato sam pazi na tipove i nemoj da tvrdiš da je program isproban. Kad ti nalepim grešku kompajlera, ispravi taj red.
+- Programi su `.txt` datoteke.
 - Biblioteka još nije isprobana na pravoj ploči i osciloskopu, samo u simulaciji. Kad nešto ne radi na hardveru, uzmi u obzir i grešku u biblioteci.
 
 ## Najvažnija pravila jezika
@@ -241,7 +242,7 @@ Tip parametra i rezultata mora da bude ime tipa ili `низ од Т`. Za pokaziv
 крај.
 ```
 
-Čuva se u datoteci `бодови.срб`, a uključuje sa `користи бодови;` odmah posle reda `програм …;`. Aplikacija ne vidi sadržaj mojih modula, pa javlja upozorenje da modul nije ugrađen. To nije greška.
+Čuva se u datoteci `бодови.txt`, a uključuje sa `користи бодови;` odmah posle reda `програм …;`. U aplikaciji modul mora da bude otvoren u svojoj kartici, pored programa.
 
 ## Šta jezik nema
 
@@ -591,9 +592,9 @@ Treba ga uključiti i kad se koriste imena pinova, npr. u `повежи_дугм
 - **Dugmad** spajaju pin sa masom, bez otpornika: `повежи_дугме(дЛево, Д2);`. Ima ih najviše osam: `дЛево, дДесно, дГоре, дДоле, дА, дБ, дСтарт, дПлаво`. Plavo dugme na ploči je već `дПлаво`. Obično koristim Д2, Д3, Д4 i Д5.
 - **Držanje i pritisak:** za kretanje koristi `дугме_притиснуто(дЛево)`, a za jedan pritisak (pucanje, početak igre) događaje iz `осц.узми_догађај`.
 - **Džojstik:** dva potenciometra između 3,3 V i GND, `џојстик.направи(А0, А1);`.
-- **Zvuk:** pasivna pištaljka na PWM izlazu tajmera iz CubeMX-a, `звучник.направи(htim3, TIM_CHANNEL_1);`.
+- **Zvuk:** pasivna pištaljka na PWM izlazu tajmera (za `htim3`, kanal 1, to je `Д5`), `звучник.направи(htim3, TIM_CHANNEL_1);`.
 - **Ispis na računar:** jednom `постави_испис(huart2);`, pa `пиширед('х = ', х);`.
-- Takt, UART, I2C, SPI i ostale tajmere podešava CubeMX. Memorija: 512 KB flash, 272 KB RAM.
+- Ručke (`huart2`, `hi2c1`, `hspi1`, `htim3`…) u STM32CubeIDE-u pravi CubeMX. Kad se prevodi za Arduino, pravi ih kompajler, i to ove: `huart1` (D1, D0), `huart2` (USB), `huart3`, `huart6` (D9, D8), `hi2c1` (D15, D14), `hi2c2`, `hspi1` (D13, D12, D11), `hspi2`, `htim1`, `htim2`, `htim3`, `htim4`, `htim7`, `htim8`, `htim12`, `htim15`. UART je na 115200 boda. Memorija: 512 KB flash, 272 KB RAM.
 - `реалан` je brz. `реалан64` se računa softverski i spor je, pa ga izbegavaj.
 
 ### Direktno do mikrokontrolera
@@ -636,7 +637,7 @@ Treba ga uključiti i kad se koriste imena pinova, npr. u `повежи_дугм
 крај.
 ```
 
-Ako obradu prekida pišem ja, u CubeMX-u za taj prekid ne sme da bude uključeno *Generate IRQ handler*. Promenljive koje menja prekid moraju da budu `испарљив`. Ostala uputstva: `{$укључи 'x.срб'}`, `{$одељак '.ram2'}`, `{$дефиниши ИМЕ}`, `{$ако ИМЕ}` … `{$иначе}` … `{$крај}`.
+Ako obradu prekida pišem ja, u CubeMX-u za taj prekid ne sme da bude uključeno *Generate IRQ handler*. HAL povratni pozivi se pišu isto i smeju da imaju parametre: `процедура откуцај(пром т: TIM_HandleTypeDef); прекид 'HAL_TIM_PeriodElapsedCallback';`. Promenljive koje menja prekid moraju da budu `испарљив`. Ostala uputstva: `{$укључи 'x.txt'}`, `{$одељак '.ram2'}`, `{$дефиниши ИМЕ}`, `{$ако ИМЕ}` … `{$иначе}` … `{$крај}`.
 
 ## Uzor: cela mala igra
 
@@ -779,11 +780,13 @@ Ovako treba da izgleda program. Igrač reketom hvata lopte koje padaju.
 
 Veći primeri (Pong, Asteroidi, Lisažu, hardver) su u folderu `primeri` u repozitorijumu.
 
-## Kad tražim prevod u C++
+## Kako izgleda prevod u C++
+
+Prevod pravi kompajler. Ovo ti služi da pročitaš njegov izlaz ili pišeš `цпп` blokove.
 
 - Standard je C++17. Uključuje se `srb_osciloskop.hpp` (ili `srb_ploca.hpp`), a imena iz biblioteke pišu se sa `srb::`.
 - Ćirilična imena se preslovljavaju **malim slovima**: ђ=dx, ж=zx, љ=lx, њ=nx, ћ=cy, ч=cx, џ=dy, ш=sx, х=h, у=u, ц=c, ostala kao u latinici. Primer: `осц.прикажи` → `osc.prikazxi()`, `ТОсцилоскоп` → `srb::tosciloskop`, `поље х` → `h`, `поље у` → `u`. Ime koje je u C++-u zauzeto dobija `_` na kraju.
-- Deklaracije idu u `namespace program { … }`, a glavni blok u `extern "C" void srbin_glavni()`, sa `using namespace program;` na početku. Tu funkciju u `main.c` poziva deo `USER CODE BEGIN 2`.
+- Sve je u `namespace program { … }`, a glavni blok je `extern "C" void srbin_glavni()`. U STM32CubeIDE-u tu funkciju poziva `main.c`, u delu `USER CODE BEGIN 2`, a u Arduino IDE-u `setup()`.
 - `цео` → `int32_t`, `реалан` → `float` (`3.14f`), tekst → `u"…"`, `низ[1..8] од Т` → `srb::niz<t, 1, 8>`, `пром а: Т` → `t& a`, `конст с: ниска` → `const srb::niska& s`. Kad se dele dva cela broja sa `/`, prvi se pretvara u `float`.
-- `својство` postaje metoda ili direktan pristup polju, a `преклопљена` postaje `override`.
-- Potpuna pravila: `dokumentacija/prevod-u-cpp.md`, a uzorni prevodi: `primeri/prevod/` u repozitorijumu.
+- `својство х` postaje metode `h()` i `h(vrednost)`, a `преклопљена` postaje `override`.
+- Potpuna pravila: `dokumentacija/prevod-u-cpp.md` u repozitorijumu.

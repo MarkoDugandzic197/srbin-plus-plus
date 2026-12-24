@@ -124,7 +124,7 @@ test('непозната имена', () => {
 });
 
 test('парсер се завршава и на оштећеном тексту', () => {
-  const izvor = citaj('primeri/04-астероиди.срб');
+  const izvor = citaj('primeri/04-астероиди.txt');
   for (let i = 0; i < izvor.length; i += 97) {
     proveri(izvor.slice(0, i), moduli);
     proveri(izvor.slice(0, i) + izvor.slice(i + 13), moduli);
@@ -148,7 +148,7 @@ test('сваки јавни део модула има опис', () => {
 
 test('допуњавање зна тип израза испред тачке', async () => {
   const { vidljivi, clanovi, tipIzraza, objasni } = await import('../jezik/kontekst.js');
-  const p = proveri(citaj('primeri/03-понг.срб'), moduli), svi = vidljivi(p, moduli);
+  const p = proveri(citaj('primeri/03-понг.txt'), moduli), svi = vidljivi(p, moduli);
   assert.equal(tipIzraza(svi, 'осц'), 'тосцилоскоп');
   assert.equal(tipIzraza(svi, 'играчи[1].рекет'), 'тправоугаоник');
   assert.equal(tipIzraza(svi, 'лопта.положај'), 'твектор2');

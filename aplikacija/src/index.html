@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="sr-Cyrl">
-<!-- Склопљено из aplikacija/src наредбом „node izgradi.js“. Садржи CodeMirror (MIT) и слова Fira (SIL OFL 1.1), види LICENCE.txt. -->
+<!-- Склопљено из aplikacija/src наредбом „node izgradi.js“. Садржи CodeMirror и MicroPython (MIT) и слова Fira (SIL OFL 1.1), види LICENCE.txt. -->
 <head>
 <meta charset="utf-8">
 <title>Србин++</title>
-<meta name="claude:search" content="Уређивач кода за програмски језик Србин++, који има структуру Паскала, али је на српској ћирилици. Куца се код са бојењем, допуњавањем и поруком о грешкама, ћирилица може и са латиничне тастатуре, а са стране је подсетник за језик и библиотеку за аналогни осцилоскоп. Code editor, IDE, Serbian Cyrillic Pascal.">
+<meta name="claude:search" content="Уређивач и преводилац за програмски језик Србин++, који има структуру Паскала, али је на српској ћирилици. Програм се преводи у C++ за STM32CubeIDE или Arduino IDE (STM32duino), код се преузима, а из инсталиране апликације шаље право на плочу NUCLEO-H533RE. Садржи подсетник за језик и библиотеку за аналогни осцилоскоп. Code editor, compiler, upload, Serbian Cyrillic Pascal.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <style>/*STIL*/</style>
 </head>
 <body>
@@ -20,19 +21,61 @@
   </nav>
   <div class="desno">
     <button id="pismo" role="switch" aria-checked="true" title="Кад је укључено, латинична тастатура куца ћирилицу (F2)"><i></i><span>Куцај ћирилицом</span></button>
-    <button id="slova" aria-expanded="false" title="Како се куцају ш, ч, ћ, ж, ђ, џ, љ, њ">Слова</button>
     <button id="podsetnik-dugme" aria-expanded="true">Подсетник</button>
   </div>
 </header>
+<div id="traka">
+  <div id="pogledi" role="tablist" aria-label="Шта се гледа">
+    <button id="na-srbin" role="tab" aria-controls="srbin" aria-selected="true">Србин++</button>
+    <button id="na-cpp" role="tab" aria-controls="cpp" aria-selected="false"></button>
+  </div>
+  <label>Преводи за
+    <select id="cilj">
+      <option value="arduino">Arduino IDE (STM32duino)</option>
+      <option value="kocka">STM32CubeIDE / CubeMX</option>
+    </select>
+  </label>
+  <button id="prevedi" title="Преведи програм у C++ (Ctrl+B)">Преведи</button>
+  <div id="slanje">
+    <button id="ploca" aria-haspopup="dialog"></button>
+    <button id="port" aria-haspopup="dialog"></button>
+    <button id="posalji" title="Преведи и пошаљи на плочу (Ctrl+U)">Пошаљи на плочу</button>
+  </div>
+</div>
 <main>
   <section id="rad">
-    <div id="kartice" role="tablist" aria-label="Отворене датотеке"></div>
-    <div id="uredjivac"></div>
-    <div id="problemi" hidden></div>
-    <footer>
-      <button id="stanje" aria-expanded="false"></button>
-      <span id="mesto"></span>
-    </footer>
+    <div id="srbin" role="tabpanel" aria-labelledby="na-srbin">
+      <div id="kartice" role="tablist" aria-label="Отворене датотеке"></div>
+      <div id="azbuka" role="toolbar" aria-label="Слова која се куцају са два тастера"></div>
+      <div id="uredjivac"></div>
+      <div id="problemi" hidden></div>
+      <footer>
+        <button id="stanje" aria-expanded="false"></button>
+        <span id="mesto"></span>
+      </footer>
+    </div>
+    <div id="cpp" role="tabpanel" aria-labelledby="na-cpp" hidden>
+      <div id="cpp-traka">
+        <label>Датотека <select id="cpp-datoteka"></select></label>
+        <button id="preuzmi">Преузми код</button>
+      </div>
+      <div id="cpp-kod"></div>
+      <div id="cpp-prazno" hidden><p></p><button>Прикажи грешке</button></div>
+    </div>
+    <div id="izlaz" hidden>
+      <div class="glava">
+        <strong id="izlaz-stanje" role="status"></strong>
+        <button id="prekini" hidden>Прекини</button>
+        <button id="monitor" aria-pressed="false">Серијски монитор</button>
+        <button id="izlaz-zatvori" aria-label="Затвори излаз">×</button>
+      </div>
+      <pre id="izlaz-tekst" tabindex="0" aria-label="Излаз алата"></pre>
+      <form id="monitor-red" hidden>
+        <input id="monitor-tekst" placeholder="Пошаљи плочи" autocomplete="off" spellcheck="false" aria-label="Текст за плочу">
+        <select id="monitor-brzina" aria-label="Брзина порта"></select>
+        <button>Пошаљи</button>
+      </form>
+    </div>
   </section>
   <aside id="podsetnik" aria-label="Подсетник">
     <input id="trazi" type="search" placeholder="Тражи реч, нпр. круг или while" autocomplete="off" spellcheck="false">
@@ -41,8 +84,24 @@
 </main>
 <div id="iskakac" hidden></div>
 <dialog id="pitanje"><p></p><div></div></dialog>
+<dialog id="izbor" aria-labelledby="izbor-naslov">
+  <h2 id="izbor-naslov">Плоча и порт</h2>
+  <div class="kolone">
+    <section>
+      <h3>Плоча</h3>
+      <input id="ploca-trazi" type="search" placeholder="Тражи плочу, нпр. H533" autocomplete="off" spellcheck="false" aria-label="Тражи плочу">
+      <div id="ploca-spisak" class="spisak"></div>
+    </section>
+    <section>
+      <h3>Порт <button id="port-osvezi">Освежи</button></h3>
+      <div id="port-spisak" class="spisak"></div>
+    </section>
+  </div>
+  <p id="ploca-napomena" hidden></p>
+  <div class="dno"><label>Начин слања <select id="nacin"></select></label><button id="izbor-gotovo">Готово</button></div>
+</dialog>
 <div id="obavestenje" role="status"></div>
-<input id="biraj" type="file" accept=".срб,.srb,.txt" multiple hidden>
+<input id="biraj" type="file" accept=".txt,.срб,.srb" multiple hidden>
 <script>/*PROGRAM*/</script>
 </body>
 </html>

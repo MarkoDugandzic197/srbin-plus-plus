@@ -28,8 +28,8 @@
 :root[data-theme=dark] { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100% }
-body { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--ploca); color: var(--mastilo); font: 16px/1.4 var(--slova); overflow: hidden }
-button, input { font: inherit; color: inherit }
+body { margin: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); background: var(--ploca); color: var(--mastilo); font: 16px/1.4 var(--slova); overflow: hidden }
+button, input, select { font: inherit; color: inherit }
 button { border: 0; background: none; padding: 0; cursor: pointer }
 :focus-visible { outline: 2px solid var(--k-rec); outline-offset: 2px }
 [hidden] { display: none !important }
@@ -50,10 +50,62 @@ header button:hover, header button[aria-expanded=true] { background: #ffffff24 }
 #pismo[aria-checked=true] i { background: #f4f1e6 }
 #pismo[aria-checked=true] i::after { transform: translateX(14px); background: #1f5878 }
 
+/* Картице језика, циљ и слање на плочу */
+#traka { background: var(--kuciste); color: var(--na-kucistu); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 2px 14px 0 8px }
+#traka :focus-visible { outline-color: #fff }
+#pogledi { display: flex; gap: 3px; align-self: end }
+#pogledi button { min-height: 42px; padding: 0 18px; border-radius: 8px 8px 0 0; font-size: 17px; font-weight: 600; background: #00000030; white-space: nowrap }
+#pogledi button:hover { background: #00000050 }
+#pogledi button[aria-selected=true] { background: var(--ploca); color: var(--mastilo) }
+#traka label { display: flex; align-items: center; gap: 8px; padding-bottom: 4px }
+#traka select { min-height: 34px; padding: 0 6px; border: 1px solid #ffffff55; border-radius: 6px; background: #00000030; color: inherit; font-weight: 600 }
+#traka option { background: var(--papir); color: var(--mastilo) }
+#prevedi, #slanje button { min-height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #ffffff55; font-weight: 600; white-space: nowrap; margin-bottom: 4px }
+#prevedi:hover, #slanje button:hover { background: #ffffff24 }
+#slanje { display: flex; gap: 6px; margin-left: auto }
+#slanje small { font-size: 14px; font-weight: 400; margin-right: 6px; opacity: .85 }
+#slanje #posalji, button.glavno { background: var(--na-kucistu); color: #1b2325; border-color: transparent }
+#slanje #posalji:hover { background: #fff }
+:disabled { opacity: .55; cursor: default }
+
 main { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 340px }
 main.bez-podsetnika { grid-template-columns: minmax(0, 1fr) }
 main.bez-podsetnika aside { display: none }
-#rad { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; background: var(--papir) }
+#rad { display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--papir) }
+#srbin { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto }
+#cpp { display: grid; grid-template-rows: auto minmax(0, 1fr) }
+#cpp-traka { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--ploca); padding: 6px 14px }
+#cpp-traka label { display: flex; align-items: center; gap: 8px }
+#cpp-traka select, .dno select { min-height: 36px; padding: 0 8px; border: 1px solid var(--crta); border-radius: 6px; background: var(--papir); max-width: 100% }
+#cpp-traka select { font-family: var(--kod); font-size: 14.5px; font-feature-settings: "calt" 0 }
+#preuzmi { min-height: 36px; padding: 0 16px; border-radius: 6px; font-weight: 600; background: var(--kuciste); color: var(--na-kucistu); white-space: nowrap }
+#cpp-kod { overflow: hidden }
+#cpp-prazno { grid-row: 1 / -1; place-self: center; text-align: center; font-size: 18px; padding: 20px }
+#cpp-prazno button { min-height: 40px; padding: 0 16px; border-radius: 7px; font-weight: 600; background: var(--kuciste); color: var(--na-kucistu) }
+
+/* Слова са два тастера: увек изнад програма */
+#azbuka { display: flex; align-items: center; gap: 2px; overflow-x: auto; background: var(--red); border-bottom: 1px solid var(--crta); padding: 2px 10px }
+#azbuka button { display: flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 10px; border-radius: 6px }
+#azbuka button:hover { background: var(--papir) }
+#azbuka b { font: 600 19px/1 var(--kod); color: var(--k-rec) }
+#azbuka kbd { font: 15px/1 var(--kod); font-feature-settings: "calt" 0; color: var(--bledo) }
+#azbuka-napomena { margin-left: auto; padding: 0 6px 0 14px; color: var(--bledo); font-size: 14.5px; white-space: nowrap }
+#azbuka.iskljuceno kbd { opacity: .45 }
+#azbuka.iskljuceno #azbuka-napomena { color: var(--upozorenje); font-weight: 600 }
+
+/* Излаз алата и серијски монитор */
+#izlaz { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 32vh; border-top: 2px solid var(--kuciste); background: var(--papir) }
+#izlaz .glava { display: flex; align-items: center; gap: 6px; background: var(--ploca); padding: 3px 8px 3px 14px }
+#izlaz-stanje { flex: 1; font-weight: 600; line-height: 1.25; padding: 4px 0 }
+#izlaz-stanje[data-t=greska] { color: var(--greska) }
+#izlaz-stanje[data-t=dobro] { color: var(--dobro) }
+#izlaz .glava button { min-height: 32px; padding: 0 10px; border-radius: 6px; font-weight: 600; flex: none }
+#izlaz .glava button:hover, #izlaz .glava button[aria-pressed=true] { background: var(--papir) }
+#izlaz-zatvori { font-size: 20px }
+#izlaz pre { margin: 0; padding: 8px 14px; overflow: auto; font: 13.5px/1.5 var(--kod); font-feature-settings: "calt" 0; white-space: pre-wrap; overflow-wrap: anywhere }
+#monitor-red { display: flex; gap: 6px; padding: 6px 14px; background: var(--ploca) }
+#monitor-red input { flex: 1 }
+#monitor-red > * { min-height: 36px; padding: 0 10px; border: 1px solid var(--crta); border-radius: 6px; background: var(--papir) }
 #kartice { display: flex; overflow-x: auto; background: var(--ploca); padding: 6px 8px 0; gap: 3px }
 .kartica { display: flex; align-items: center; flex: none; border-radius: 7px 7px 0 0; color: var(--bledo) }
 .kartica[data-aktivna] { background: var(--papir); color: var(--mastilo) }
@@ -94,17 +146,31 @@ aside { background: var(--ploca); border-left: 1px solid var(--crta); display: g
 #iskakac button { display: block; width: 100%; text-align: start; padding: 9px 12px; border-radius: 6px }
 #iskakac button:hover, #iskakac button:focus-visible { background: var(--red) }
 #iskakac small { display: block; color: var(--bledo); font-size: 14.5px }
-#iskakac .slova { padding: 8px 12px }
-#iskakac .slova p { margin: 0 0 10px }
-#iskakac .slova p:last-child { margin: 12px 0 0 }
-#iskakac .slova div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px }
-#iskakac .slova span { background: var(--red); border-radius: 6px; padding: 6px 8px; font: 15px var(--kod); font-feature-settings: "calt" 0; display: flex; justify-content: space-between }
 dialog { border: 1px solid var(--crta); border-radius: 11px; background: var(--papir); color: inherit; padding: 20px; max-width: 400px }
 dialog::backdrop { background: #0007 }
-dialog p { margin: 0 0 16px; font-size: 18px }
-dialog div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end }
-dialog button { min-height: 42px; padding: 0 16px; border-radius: 7px; background: var(--red); font-weight: 600 }
-dialog button:last-child { background: var(--kuciste); color: var(--na-kucistu) }
+#pitanje p { margin: 0 0 16px; font-size: 18px }
+#pitanje div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end }
+#pitanje button, #izbor-gotovo { min-height: 42px; padding: 0 16px; border-radius: 7px; background: var(--red); font-weight: 600 }
+#pitanje button:last-child, #izbor-gotovo { background: var(--kuciste); color: var(--na-kucistu) }
+#izbor { width: min(780px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 24px) }
+#izbor h2 { margin: 0 0 12px; font-size: 21px }
+#izbor h3 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; min-height: 32px }
+#izbor .kolone { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+#izbor section { display: flex; flex-direction: column }
+#ploca-trazi { min-height: 38px; padding: 0 10px; border: 1px solid var(--crta); border-radius: 7px; background: var(--papir); margin-bottom: 6px }
+#port-osvezi { min-height: 32px; padding: 0 10px; border-radius: 6px; font-weight: 600; background: var(--red) }
+#izbor .spisak { height: 300px; overflow: auto; border: 1px solid var(--crta); border-radius: 7px }
+#port-spisak { flex: 1 }
+#izbor .spisak p { margin: 0; padding: 12px; line-height: 1.45 }
+#izbor .spisak > button:not(.glavno) { display: block; width: 100%; text-align: start; padding: 7px 12px; font-weight: 600 }
+#izbor .spisak small { display: block; font-weight: 400; font-size: 14.5px; color: var(--bledo) }
+#izbor .spisak > button:hover:not(.glavno) { background: var(--red) }
+#izbor .spisak > button[aria-pressed=true] { background: var(--izbor) }
+#izbor .spisak > button[aria-pressed=true] small { color: inherit }
+#izbor button.glavno { margin: 0 12px 12px; min-height: 40px; padding: 0 14px; border-radius: 7px; font-weight: 600; background: var(--kuciste); color: var(--na-kucistu) }
+#ploca-napomena { margin: 12px 0 0; color: var(--upozorenje); font-weight: 600 }
+#izbor .dno { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px }
+#izbor .dno label { display: flex; align-items: center; gap: 8px }
 #obavestenje { position: fixed; bottom: 48px; left: 50%; translate: -50% 0; background: var(--mastilo); color: var(--papir); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 30; max-width: calc(100vw - 32px) }
 #obavestenje.vidi { opacity: 1 }
 
@@ -117,5 +183,14 @@ dialog button:last-child { background: var(--kuciste); color: var(--na-kucistu) 
   header nav button { flex: none }
   header button { padding: 0 9px }
   #pismo span { display: none }
+  #traka { padding: 2px 8px 4px; gap: 4px 8px }
+  #pogledi { flex: 1 0 100% }
+  #pogledi button { flex: 1; padding: 0 10px }
+  #traka label { font-size: 0; gap: 0; flex: 1 }
+  #traka label select { font-size: 16px; width: 100% }
+  #izbor .kolone { grid-template-columns: minmax(0, 1fr) }
+  #izbor .spisak { height: 170px; flex: none }
 }
+/* Телефон нема USB порт за плочу, па се овде само преводи и преузима. */
+@media (max-width: 640px) { #slanje { display: none } #azbuka-napomena { display: none } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

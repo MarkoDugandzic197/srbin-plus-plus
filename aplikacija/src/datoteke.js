@@ -1,7 +1,6 @@
 // Отварање и чување датотека, на најбољи начин који окружење нуди:
 //   електрон (window.srbinDisk) → приступ датотекама у прегледачу → преузимање.
-const VRSTE = [{ description: 'Србин++', accept: { 'text/plain': ['.срб', '.srb', '.txt'] } }];
-const bezTxt = (ime) => ime.replace(/(\.(срб|srb))\.txt$/i, '$1');
+const VRSTE = [{ description: 'Србин++', accept: { 'text/plain': ['.txt', '.срб', '.srb'] } }];
 const uOkviru = window.top !== window;
 const saRuckom = !uOkviru && 'showSaveFilePicker' in window;
 
@@ -14,7 +13,7 @@ export async function otvoriDatoteke(biraj) {
   if (saRuckom) {
     try {
       const rucke = await window.showOpenFilePicker({ multiple: true, types: VRSTE });
-      return Promise.all(rucke.map(async (rucka) => ({ ime: bezTxt(rucka.name), tekst: await (await rucka.getFile()).text(), rucka })));
+      return Promise.all(rucke.map(async (rucka) => ({ ime: rucka.name, tekst: await (await rucka.getFile()).text(), rucka })));
     } catch (g) {
       if (g.name === 'AbortError') return [];
     }
@@ -26,7 +25,7 @@ export async function otvoriDatoteke(biraj) {
     biraj.click();
   });
 }
-export const procitaj = (datoteke) => Promise.all([...datoteke].map(async (f) => ({ ime: bezTxt(f.name), tekst: await f.text() })));
+export const procitaj = (datoteke) => Promise.all([...datoteke].map(async (f) => ({ ime: f.name, tekst: await f.text() })));
 
 /**
  * @param kao true: увек питај где да сачува
@@ -46,21 +45,26 @@ export async function sacuvajDatoteku({ ime, tekst, putanja, rucka }, kao) {
       throw g;
     }
   }
+  return (await preuzmi(ime, tekst, 'користите „Копирај код“')) ? { ime } : null;
+}
+
+/** Преузимање готове датотеке. @returns {Promise<boolean>} false ако корисник одустане */
+export async function preuzmi(ime, podaci, savet = 'пробајте поново') {
   if (uOkviru && window.claude?.use) {
     const preuzimanja = await window.claude.use('downloads');
-    if (!preuzimanja) throw new Error('овде није могуће чувати датотеке; користите „Копирај код“');
+    if (!preuzimanja) throw new Error(`овде није могуће преузимати датотеке; ${savet}`);
     try {
-      await preuzimanja.save({ filename: `${ime}.txt`, data: tekst });
-      return { ime };
+      await preuzimanja.save({ filename: ime, data: podaci });
+      return true;
     } catch (g) {
-      if (g.code === 'declined') return null;
-      throw new Error('преузимање није успело; користите „Копирај код“');
+      if (g.code === 'declined') return false;
+      throw new Error(`преузимање није успело; ${savet}`);
     }
   }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([tekst], { type: 'text/plain;charset=utf-8' }));
+  a.href = URL.createObjectURL(new Blob([podaci], { type: typeof podaci === 'string' ? 'text/plain;charset=utf-8' : 'application/zip' }));
   a.download = ime;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-  return { ime };
+  return true;
 }

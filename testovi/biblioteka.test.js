@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawnSync } from 'node:child_process';
 import { promisify } from 'node:util';
-import { koren } from './pomoc.js';
+import { koren, srbDatoteke } from './pomoc.js';
 import { potpisi } from './potpisi.js';
 
 const imaGpp = spawnSync('g++', ['--version']).status === 0;
@@ -68,15 +68,18 @@ async function prevediZajednicko() {
   return poslovi.map((q) => q.o);
 }
 
-test('преводи примера се повезују у програм за STM32H533RE', { skip: bezArma }, async () => {
+test('преводи свих примера се повезују у програм за STM32H533RE', { skip: bezArma }, async () => {
   const zajednicko = await prevediZajednicko();
-  for (const primer of ['04-asteroidi', '05-hardver']) {
-    const o = path.join(privremeno, `${primer}.o`), elf = path.join(privremeno, `${primer}.elf`);
-    pokreni('arm-none-eabi-g++', [...ARM, '-c', `primeri/prevod/${primer}.cpp`, '-o', o]);
-    pokreni('arm-none-eabi-g++', [...JEZGRO, ...zajednicko, o, `-T${ST}/cmsis-device-h5/Source/Templates/gcc/linker/STM32H533xx_FLASH.ld`,
+  await Promise.all(srbDatoteke('primeri').map(async (primer) => {
+    const uradi = async (cmd, arg) => (await promisify(execFile)(cmd, arg, { cwd: koren })).stdout;
+    const van = path.join(privremeno, primer);
+    await uradi('python3', ['-m', 'prevodilac', `primeri/${primer}`, '--cilj', 'cube', '-o', van]);
+    const [ime] = fs.readdirSync(van), o = path.join(van, 'program.o'), elf = path.join(van, 'program.elf');
+    await uradi('arm-none-eabi-g++', [...ARM, '-c', path.join(van, ime, 'Core/Src', `${ime}.cpp`), '-o', o]);
+    await uradi('arm-none-eabi-g++', [...JEZGRO, ...zajednicko, o, `-T${ST}/cmsis-device-h5/Source/Templates/gcc/linker/STM32H533xx_FLASH.ld`,
       '--specs=nano.specs', '--specs=nosys.specs', '-Wl,--gc-sections', '-Wl,--no-warn-rwx-segments', '-o', elf]);
-    const [text, data, bss] = pokreni('arm-none-eabi-size', [elf]).split('\n')[1].trim().split(/\s+/).map(Number);
+    const [text, data, bss] = (await uradi('arm-none-eabi-size', [elf])).split('\n')[1].trim().split(/\s+/).map(Number);
     console.log(`${primer}: флеш ${((text + data) / 1024).toFixed(1)} KB од 512, RAM ${((data + bss) / 1024).toFixed(1)} KB од 272`);
     assert.ok(text + data < 512 * 1024 && data + bss < 272 * 1024);
-  }
+  }));
 });

@@ -1,4 +1,4 @@
-// Србин++: основа. Одговара модулу moduli/систем.срб и уграђеним типовима језика.
+// Србин++: основа. Одговара модулу moduli/систем.txt и уграђеним типовима језика.
 // Имена су ћирилична имена пресловљена по табели из jezik/slova.js (ш = sx, ч = cx, …).
 #pragma once
 #if __cplusplus < 201703L
@@ -6,6 +6,17 @@
 #endif
 #include <cstdint>
 #include <type_traits>
+
+// Arduino.h ове речи прави макроима, а овде су то обична имена функција.
+#undef bit
+#undef sq
+#undef radians
+#undef degrees
+#undef word
+#undef min
+#undef max
+#undef round
+#undef abs
 
 namespace srb {
 
@@ -17,18 +28,24 @@ struct tniska {
     uint8_t duzxina = 0;
     char16_t znaci[N] = {};
 
-    tniska() = default;
-    tniska(char16_t z) { dodaj(z); }
-    tniska(const char16_t* s) { while (*s) dodaj(*s++); }
-    template <int M> tniska(const tniska<M>& s) { *this += s; }
+    constexpr tniska() = default;
+    constexpr tniska(char16_t z) { dodaj(z); }
+    constexpr tniska(const char16_t* s) { *this += s; }
+    template <int M> constexpr tniska(const tniska<M>& s) { *this += s; }
 
-    void dodaj(char16_t z) { if (duzxina < N) znaci[duzxina++] = z; }
-    char16_t& operator[](int mesto) { return znaci[mesto - 1]; }
-    char16_t operator[](int mesto) const { return znaci[mesto - 1]; }
-    template <int M> tniska& operator+=(const tniska<M>& s) {
+    constexpr void dodaj(char16_t z) { if (duzxina < N) znaci[duzxina++] = z; }
+    constexpr char16_t& operator[](int mesto) { return znaci[mesto - 1]; }
+    constexpr char16_t operator[](int mesto) const { return znaci[mesto - 1]; }
+    char16_t* begin() { return znaci; }
+    char16_t* end() { return znaci + duzxina; }
+    const char16_t* begin() const { return znaci; }
+    const char16_t* end() const { return znaci + duzxina; }
+    template <int M> constexpr tniska& operator+=(const tniska<M>& s) {
         for (int i = 0, n = s.duzxina; i < n; i++) dodaj(s.znaci[i]);
         return *this;
     }
+    constexpr tniska& operator+=(const char16_t* s) { while (*s) dodaj(*s++); return *this; }
+    constexpr tniska& operator+=(char16_t z) { dodaj(z); return *this; }
 };
 using niska = tniska<255>;
 
@@ -44,10 +61,23 @@ template <int A, int B> int uporedi(const tniska<A>& a, const tniska<B>& b) {
         if (a.znaci[i] != b.znaci[i]) return a.znaci[i] < b.znaci[i] ? -1 : 1;
     return a.duzxina - b.duzxina;
 }
-template <int A, int B> bool operator==(const tniska<A>& a, const tniska<B>& b) { return uporedi(a, b) == 0; }
-template <int A, int B> bool operator!=(const tniska<A>& a, const tniska<B>& b) { return uporedi(a, b) != 0; }
-template <int A, int B> bool operator<(const tniska<A>& a, const tniska<B>& b) { return uporedi(a, b) < 0; }
-template <int A, int B> bool operator>(const tniska<A>& a, const tniska<B>& b) { return uporedi(a, b) > 0; }
+template <int A> int uporedi(const tniska<A>& a, const char16_t* b) { return uporedi(a, niska(b)); }
+template <int A> int uporedi(const tniska<A>& a, char16_t b) { return uporedi(a, tniska<1>(b)); }
+
+// Свих шест поређења: ниска са ниском, текстом и знаком, са обе стране.
+#define SRB_POREDI(op) \
+    template <int A, int B> bool operator op(const tniska<A>& a, const tniska<B>& b) { return uporedi(a, b) op 0; } \
+    template <int A> bool operator op(const tniska<A>& a, const char16_t* b) { return uporedi(a, b) op 0; } \
+    template <int A> bool operator op(const tniska<A>& a, char16_t b) { return uporedi(a, b) op 0; } \
+    template <int B> bool operator op(const char16_t* a, const tniska<B>& b) { return 0 op uporedi(b, a); } \
+    template <int B> bool operator op(char16_t a, const tniska<B>& b) { return 0 op uporedi(b, a); }
+SRB_POREDI(==)
+SRB_POREDI(!=)
+SRB_POREDI(<)
+SRB_POREDI(>)
+SRB_POREDI(<=)
+SRB_POREDI(>=)
+#undef SRB_POREDI
 
 // ---- низ[DOLE..GORE] од T ----
 
@@ -70,6 +100,7 @@ struct otvoren_niz {
     T* e;
     int duzxina;
     otvoren_niz(T* podaci, int n) : e(podaci), duzxina(n) {}
+    template <class U> otvoren_niz(const otvoren_niz<U>& a) : e(a.e), duzxina(a.duzxina) {}
     template <class U, int D, int G> otvoren_niz(niz<U, D, G>& a) : e(a.e), duzxina(a.duzxina) {}
     template <class U, int D, int G> otvoren_niz(const niz<U, D, G>& a) : e(a.e), duzxina(a.duzxina) {}
     T& operator[](int i) const { return e[i]; }
@@ -83,15 +114,16 @@ template <int DOLE, int GORE>
 struct skup {
     static_assert(GORE - DOLE < 256, "Скуп има највише 256 вредности");
     uint32_t r[(GORE - DOLE) / 32 + 1] = {};
-    static bool u_opsegu(int v) { return v >= DOLE && v <= GORE; }
-    skup& ukljuci(int v) { if (u_opsegu(v)) r[(v - DOLE) / 32] |= 1u << ((v - DOLE) % 32); return *this; }
-    skup& iskljuci(int v) { if (u_opsegu(v)) r[(v - DOLE) / 32] &= ~(1u << ((v - DOLE) % 32)); return *this; }
-    skup& ukljuci_opseg(int a, int b) { for (; a <= b; a++) ukljuci(a); return *this; }
-    bool sadrzi(int v) const { return u_opsegu(v) && (r[(v - DOLE) / 32] >> ((v - DOLE) % 32) & 1u); }
-    skup operator+(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] | b.r[i]; return c; }
-    skup operator-(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] & ~b.r[i]; return c; }
-    skup operator*(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] & b.r[i]; return c; }
-    bool operator==(const skup& b) const { for (unsigned i = 0; i < sizeof r / 4; i++) if (r[i] != b.r[i]) return false; return true; }
+    static constexpr bool u_opsegu(int v) { return v >= DOLE && v <= GORE; }
+    constexpr skup& ukljuci(int v) { if (u_opsegu(v)) r[(v - DOLE) / 32] |= 1u << ((v - DOLE) % 32); return *this; }
+    constexpr skup& iskljuci(int v) { if (u_opsegu(v)) r[(v - DOLE) / 32] &= ~(1u << ((v - DOLE) % 32)); return *this; }
+    constexpr skup& ukljuci_opseg(int a, int b) { for (; a <= b; a++) ukljuci(a); return *this; }
+    constexpr bool sadrzi(int v) const { return u_opsegu(v) && (r[(v - DOLE) / 32] >> ((v - DOLE) % 32) & 1u); }
+    constexpr skup operator+(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] | b.r[i]; return c; }
+    constexpr skup operator-(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] & ~b.r[i]; return c; }
+    constexpr skup operator*(const skup& b) const { skup c; for (unsigned i = 0; i < sizeof r / 4; i++) c.r[i] = r[i] & b.r[i]; return c; }
+    constexpr bool operator==(const skup& b) const { for (unsigned i = 0; i < sizeof r / 4; i++) if (r[i] != b.r[i]) return false; return true; }
+    constexpr bool operator!=(const skup& b) const { return !(*this == b); }
 };
 
 // ---- математика ----

@@ -90,10 +90,10 @@ export function proveri(tekst, moduli) {
   const trazeni = [...stablo.koristi, ...(stablo.impl?.koristi ?? [])];
   if (moduli['систем']) dodajModul(moduli['систем']);
   for (const k of trazeni) {
-    if (moduli[k.ime]) { dodajModul(moduli[k.ime]); rezultat.koristi.push(k.ime); }
+    if (moduli[k.ime]) { dodajModul(moduli[k.ime]); poznata.set(k.ime, k.pisano); rezultat.koristi.push(k.ime); }
     else {
       const slican = najblize(k.ime, Object.keys(moduli));
-      upozori(k, `Модул „${k.pisano}“ није међу уграђеним модулима.${slican ? ` Можда „${slican}“?` : ''} Ако је твој, његова имена се овде не проверавају.`);
+      upozori(k, `Модул „${k.pisano}“ не постоји.${slican ? ` Можда „${slican}“?` : ''} Ако је твој, отвори и његову датотеку.`);
       rezultat.nepoznatModul = true;
     }
   }

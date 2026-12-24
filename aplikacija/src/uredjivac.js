@@ -1,10 +1,10 @@
 // CodeMirror подешен за Србин++: боје, увлачење, допуњавање, грешке и куцање ћирилице.
-import { EditorState, Compartment } from '@codemirror/state';
+import { EditorState, Compartment, StateEffect } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, rectangularSelection, hoverTooltip } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab, isolateHistory } from '@codemirror/commands';
 import { StreamLanguage, HighlightStyle, syntaxHighlighting, bracketMatching, indentUnit, indentOnInput, indentService, foldService, foldGutter, codeFolding, foldKeymap } from '@codemirror/language';
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap, snippetCompletion } from '@codemirror/autocomplete';
-import { linter, lintGutter, lintKeymap } from '@codemirror/lint';
+import { linter, lintGutter, lintKeymap, forceLinting } from '@codemirror/lint';
 import { searchKeymap, highlightSelectionMatches, search } from '@codemirror/search';
 import { tags as t, Tag } from '@lezer/highlight';
 import { REZERVISANE, KONTEKSTUALNE, DIREKTIVE_POTPROGRAMA, TIPOVI, UGRADJENO } from '../../jezik/reci.js';
@@ -64,7 +64,7 @@ function jezik(bibliotekaIma) {
     languageData: { commentTokens: { line: '//', block: { open: '{', close: '}' } }, closeBrackets: { brackets: ['(', '[', "'"] }, indentOnInput: /^\s*(крај|до|иначе|почетак|јавно|приватно|заштићено)$/i },
   });
 }
-const boje = HighlightStyle.define([
+export const boje = HighlightStyle.define([
   { tag: t.keyword, color: 'var(--k-rec)', fontWeight: '600' },
   { tag: t.typeName, color: 'var(--k-tip)' },
   { tag: t.atom, color: 'var(--k-broj)' },
@@ -75,7 +75,7 @@ const boje = HighlightStyle.define([
   { tag: oznakaBiblioteke, color: 'var(--k-biblioteka)' },
   { tag: oznakaCpp, color: 'var(--k-cpp)' },
 ]);
-const izgled = EditorView.theme({
+export const izgled = EditorView.theme({
   '&': { height: '100%', fontSize: '15.5px', color: 'var(--mastilo)', backgroundColor: 'var(--papir)' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': { fontFamily: 'var(--kod)', lineHeight: '1.55', fontFeatureSettings: '"calt" 0' },
@@ -103,7 +103,7 @@ const izgled = EditorView.theme({
   '.cm-panel.cm-search label': { fontSize: '15px' },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--izbor)', border: 'none', color: 'inherit', padding: '0 6px' },
 });
-const srpski = EditorState.phrases.of({
+export const srpski = EditorState.phrases.of({
   Find: 'Нађи', Replace: 'Замени са', next: 'следеће', previous: 'претходно', all: 'означи све', 'match case': 'разликуј велика слова',
   'by word': 'цела реч', regexp: 'регуларни израз', replace: 'замени', 'replace all': 'замени све', close: 'затвори',
   'Go to line': 'Иди на ред', go: 'иди', 'current match': 'тренутно', 'on line': 'у реду', 'replaced $ matches': 'замењено: $',
@@ -183,6 +183,7 @@ function uCppDelu(tekst, mesto) {
   return Boolean(zadnji);
 }
 const pismoOdeljak = new Compartment();
+const ponovo = StateEffect.define();
 const kucanje = (ukljuceno) => pismoOdeljak.of(kucanjeDodatak(ukljuceno));
 const kucanjeDodatak = (ukljuceno) => (!ukljuceno ? [] : EditorView.inputHandler.of((view, od, do_, tekst) => {
   if (tekst.length !== 1 || view.composing || !/\p{Script=Latin}/u.test(tekst)) return false;
@@ -273,7 +274,7 @@ export function napraviUredjivac({ roditelj, moduli, proveri, priIzmeni, priPome
       provera = proveri(view.state.doc.toString());
       priProveri(provera, view);
       return provera.dijagnostike.map((d) => ({ from: Math.min(d.od, view.state.doc.length), to: Math.min(d.do, view.state.doc.length), severity: d.tezina === 'greska' ? 'error' : 'warning', message: d.poruka }));
-    }, { delay: 250 }),
+    }, { delay: 250, needsRefresh: (u) => u.transactions.some((t) => t.effects.some((e) => e.is(ponovo))) }),
     EditorView.contentAttributes.of({ 'aria-label': 'Програм', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
     EditorView.updateListener.of((u) => {
       if (u.docChanged) priIzmeni();
@@ -293,6 +294,8 @@ export function napraviUredjivac({ roditelj, moduli, proveri, priIzmeni, priPome
       view.dispatch({ effects: pismoOdeljak.reconfigure(kucanjeDodatak(pismo)) });
       priProveri(provera, view); priPomeranju(view.state);
     },
+    /** Поново проверава исти текст, на пример кад преводилац нађе још грешака. */
+    proveriOpet() { view.dispatch({ effects: ponovo.of(null) }); forceLinting(view); },
     idiNa(mesto) { view.dispatch({ selection: { anchor: mesto }, effects: EditorView.scrollIntoView(mesto, { y: 'center' }) }); view.focus(); },
     umetni(tekst) { const m = view.state.selection.main; view.dispatch({ changes: { from: m.from, to: m.to, insert: tekst }, selection: { anchor: m.from + tekst.length }, scrollIntoView: true, userEvent: 'input' }); view.focus(); },
   };
