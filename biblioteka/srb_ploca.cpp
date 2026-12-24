@@ -86,7 +86,8 @@ int32_t cxitaj_analogno(tpin pin) {
     const int kanal = adc_kanal(pin);
     if (kanal < 0) return -1;
     adc_ukljuci();
-    port_od(pin)->MODER |= 3u << ((pin & 15) * 2);  // аналогни режим
+    const uint32_t analogni = 3u << ((pin & 15) * 2);
+    if ((port_od(pin)->MODER & analogni) != analogni) rezxim_pina(pin, rpanalogni);
     volatile uint32_t& smpr = kanal < 10 ? ADC1->SMPR1 : ADC1->SMPR2;
     const int pomak = (kanal % 10) * 3;
     smpr = (smpr & ~(7u << pomak)) | (4u << pomak);  // 47.5 тактова узорковања

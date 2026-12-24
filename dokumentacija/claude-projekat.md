@@ -11,6 +11,7 @@ Izvorni kod jezika, biblioteke i aplikacije: https://github.com/MarkoDugandzic19
 - Programe piši cele, od `програм` do `крај.`, da mogu da ih nalepim u aplikaciju. Kad menjaš postojeći program, dovoljan je izmenjeni deo, uz napomenu gde ide.
 - **Pre slanja proveri pismo svake reči.** Slova а, е, о, р, с, х, ј, к, м, т, н, в izgledaju isto u oba pisma, a mešanje je greška.
 - **Kompajler postoji i nalazi se u aplikaciji Србин++.** Dugme *Преведи* proverava i tipove, pa pravi C++ za Arduino IDE (STM32duino) ili STM32CubeIDE, a *Пошаљи на плочу* šalje program na ploču iz instalirane aplikacije. Ti ga ne možeš pokrenuti, zato sam pazi na tipove i nemoj da tvrdiš da je program isproban. Kad ti nalepim grešku kompajlera, ispravi taj red.
+- **Postoji i emulator**, zasebna aplikacija „Србин++ Емулатор“ u kojoj program radi bez ploče, na nacrtanom analognom osciloskopu. Levi džojstik je na A0 (X) i A1 (Y) i vozi se tasterima WASD, desni je na A2 (X) i A3 (Y) i vozi se strelicama, a glavno dugme je Space. Dugmad iz `повежи_дугме` emulator povezuje sam: ako im daš jasna imena (`дГоре`, `дДоле`, `дЛево`, `дДесно`), idu na levi džojstik, a prvo dugme bez smera (`дПуцај`) na Space. Zato igre piši sa tim nožicama i imenima.
 - Programi su `.txt` datoteke.
 - Biblioteka još nije isprobana na pravoj ploči i osciloskopu, samo u simulaciji. Kad nešto ne radi na hardveru, uzmi u obzir i grešku u biblioteci.
 

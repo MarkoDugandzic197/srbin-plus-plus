@@ -262,4 +262,12 @@ def za_kocku(d, p, rez):
           '   /* USER CODE BEGIN 2 */', '   srbin_glavni();', '   /* USER CODE END 2 */', '',
           '6. Run. Кад мењаш програм, замени само %s.' % rez['glavna'], '']
     rez['datoteke'].append({'ime': 'UPUTSTVO.txt', 'tekst': '\n'.join(l), 'mapa': [], 'vrsta': 'podesavanje'})
+    if rucke or d.prekidi:
+        # У емулатору нема CubeMX-а, па он ово додаје сам. У пројекат за CubeIDE не иде.
+        poznate = [r for r in rucke if r in UART or r in I2C or r in SPI or r in TIM]
+        svi = set(d.cpp_imena)
+        for m in p.redosled:
+            svi |= m.cpp_imena
+        rez['cubemx'] = rucke_kod(poznate, [k for k in (1, 2, 3, 4) if 'TIM_CHANNEL_%d' % k in svi], d.prekidi) + \
+            ''.join(['%s %s;\n' % (je_rucka(r), r) for r in rucke if r not in poznate])
     return potrebna_biblioteka(rez)

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<!-- Склопљено из emulator/src наредбом „npm run izgradi“. Шта је све унутра и под којим лиценцама: LICENCE.txt. -->
+<head>
+<meta charset="utf-8">
+<title>Србин++ Емулатор</title>
+<meta name="claude:search" content="Емулатор плоче NUCLEO-H533RE (STM32H533) са аналогним осцилоскопом и контролером за игрице. Програм се куца у Србин++-у, као STM32CubeIDE / CubeMX код или као Arduino скица, преводи се у самој страници и ради на емулираном процесору. Слика се гледа на екрану осцилоскопа са фосфором и мрежом, а игра се тастерима WASD, стрелицама и Space. NUCLEO board emulator, analog oscilloscope, gamepad, Arduino, CubeMX, Serbian Cyrillic Pascal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="LOGO">
+<script>try { const t = JSON.parse(localStorage.getItem('srbin-emulator.tema')); if (t) document.documentElement.dataset.tema = t; } catch { /* важи тема система */ }</script>
+<style>/*STIL*/</style>
+</head>
+<body>
+<header>
+  <h1><img src="LOGO" alt=""><span>Србин++ <b>Емулатор</b></span></h1>
+  <div id="pogon">
+    <button id="pokreni" class="glavno" title="Преведи и покрени (Ctrl+Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Покрени</span></button>
+    <button id="pauza" disabled title="Заледи плочу и слику"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"/></svg><span>Пауза</span></button>
+    <button id="stani" disabled title="Искључи плочу"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5h9v9h-9z"/></svg><span>Стани</span></button>
+  </div>
+  <nav aria-label="Датотека">
+    <button id="primeri" aria-haspopup="menu" aria-expanded="false">Примери</button>
+    <button id="otvori">Отвори</button>
+    <button id="preuzmi">Преузми</button>
+  </nav>
+  <div class="desno">
+    <button id="zvuk" class="slika" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="talasi" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="precrtano" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button id="tema" class="slika"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path class="pola" d="M12 3.5a8.5 8.5 0 0 1 0 17z"/></svg></button>
+  </div>
+</header>
+<div id="pogledi" role="tablist" aria-label="Шта се гледа">
+  <button id="na-kod" role="tab" aria-controls="kod" aria-selected="true">Код</button>
+  <button id="na-sto" role="tab" aria-controls="sto" aria-selected="false">Осцилоскоп</button>
+</div>
+<main>
+  <section id="kod" aria-label="Код">
+    <div id="jezici" role="tablist" aria-label="Језик у којем се куца">
+      <button id="j-srbin" role="tab" aria-controls="uredjivaci">Србин++</button>
+      <button id="j-kocka" role="tab" aria-controls="uredjivaci">STM32CubeIDE / CubeMX</button>
+      <button id="j-arduino" role="tab" aria-controls="uredjivaci">Arduino IDE</button>
+    </div>
+    <div id="alatke">
+      <div id="datoteke" role="group" aria-label="Датотеке"></div>
+      <div id="u-srbinu">
+        <label for="cilj">Преведи у</label>
+        <select id="cilj"><option value="arduino">Arduino IDE</option><option value="kocka">STM32CubeIDE / CubeMX</option></select>
+        <button id="prevedi" title="Преведи и покажи C++ код (Ctrl+B)">Преведи</button>
+      </div>
+    </div>
+    <div id="azbuka" role="toolbar" aria-label="Слова која се куцају са два тастера"></div>
+    <div id="uredjivaci" role="tabpanel">
+      <div id="u-pas"></div>
+      <div id="u-cpp" hidden></div>
+      <div id="prazno" hidden><p></p><div></div></div>
+    </div>
+    <div id="izlaz">
+      <div class="glava">
+        <div role="tablist" aria-label="Излаз">
+          <button id="i-poruke" role="tab" aria-selected="true" aria-controls="poruke">Поруке</button>
+          <button id="i-serijski" role="tab" aria-selected="false" aria-controls="serijski">Серијска веза</button>
+        </div>
+        <span id="mesto"></span>
+        <button id="obrisi-izlaz">Обриши</button>
+      </div>
+      <div id="poruke" role="log" aria-live="polite" tabindex="0"></div>
+      <div id="serijski" hidden>
+        <pre id="serijski-tekst" tabindex="0" aria-label="Шта плоча шаље"></pre>
+        <form id="serijski-red"><input id="serijski-unos" placeholder="Пошаљи плочи" autocomplete="off" spellcheck="false" aria-label="Текст за плочу"><button>Пошаљи</button></form>
+      </div>
+    </div>
+  </section>
+  <div id="razdelnik" role="separator" aria-orientation="vertical" aria-label="Ширина кода" tabindex="0"></div>
+  <section id="sto" aria-label="Осцилоскоп и контролер">
+    <div id="aparat">
+      <div id="cev">
+        <div id="ekran" tabindex="0" aria-label="Екран осцилоскопа"><canvas id="mlaz"></canvas><canvas id="mreza" aria-hidden="true"></canvas></div>
+        <div id="ispod-ekrana">
+          <span id="lampica"></span><output id="stanje" role="status">Плоча је искључена</output>
+          <button id="namesti" title="Намести V/под и положај према слици">Намести</button>
+          <button id="ceo" title="Цео екран">Цео екран</button>
+        </div>
+      </div>
+      <div id="prednja">
+        <div id="strane" role="tablist" aria-label="Команде осцилоскопа">
+          <button id="s-signal" role="tab" aria-controls="p-signal" aria-selected="true">Сигнал</button>
+          <button id="s-zrak" role="tab" aria-controls="p-zrak" aria-selected="false">Млаз</button>
+          <button id="s-ekran" role="tab" aria-controls="p-ekran" aria-selected="false">Екран</button>
+        </div>
+        <div id="p-signal" role="tabpanel" aria-labelledby="s-signal"></div>
+        <div id="p-zrak" role="tabpanel" aria-labelledby="s-zrak" hidden></div>
+        <div id="p-ekran" role="tabpanel" aria-labelledby="s-ekran" hidden></div>
+      </div>
+    </div>
+    <div id="rucno">
+      <div id="kontroler"></div>
+      <div id="plocica"></div>
+      <div id="ispod-kontrolera">
+        <span id="fokus"></span>
+        <button id="veze-dugme" aria-expanded="false" aria-controls="veze">Ножице</button>
+      </div>
+      <div id="veze" hidden></div>
+    </div>
+  </section>
+</main>
+<div id="iskakac" hidden></div>
+<dialog id="pitanje"><form method="dialog"><p></p><input autocomplete="off" spellcheck="false" hidden><div></div></form></dialog>
+<dialog id="licence"><form method="dialog"><h2>Туђи делови и лиценце</h2><pre tabindex="0">Учитавам…</pre><div><button class="glavno">Затвори</button></div></form></dialog>
+<div id="obavestenje" role="status"><span></span><button hidden></button></div>
+<input id="biraj" type="file" accept=".txt,.ino,.c,.cpp,.cc,.h,.hpp,.elf" multiple hidden>
+<script>/*PROGRAM*/</script>
+</body>
+</html>
