@@ -2,7 +2,7 @@
 // Имена се проверавају попустљиво: реч је позната ако је декларисана било где у
 // датотеци, уграђена у језик или потиче из укљученог модула. Типови се не проверавају.
 import { parsiraj } from './parser.js';
-import { TIPOVI, UGRADJENO, REZERVISANE, KONTEKSTUALNE } from './reci.js';
+import { TIPOVI, UGRADJENO, REZERVISANE, STARE_RECI, KONTEKSTUALNE } from './reci.js';
 
 const LISTOVI = ['konst', 'tip', 'prom', 'polje', 'potprogram', 'svojstvo'];
 
@@ -82,6 +82,12 @@ export function proveri(tekst, moduli) {
   const { stablo, greske, komentari, tokeni } = parsiraj(tekst);
   const svoji = simboli(stablo, tekst);
   const rezultat = { stablo, tokeni, komentari, simboli: svoji, koristi: [], dijagnostike: [...greske] };
+  // Довољно је једно упозорење: замена мења реч у целом програму.
+  const stari = tokeni.filter((t) => t.vrsta === 'rec' && Object.hasOwn(STARE_RECI, t.tekst.toLowerCase()));
+  if (stari.length) {
+    const { od, do: kraj, tekst: stara, vrednost: nova } = stari[0];
+    rezultat.dijagnostike.push({ od, do: kraj, tezina: 'upozorenje', poruka: `„${stara}“ се сада пише „${nova}“. Програм ради и овако.`, zameni: stari.map((t) => ({ od: t.od, do: t.do, tekst: t.vrednost })) });
+  }
   if (!stablo) return rezultat;
   const upozori = (n, poruka) => rezultat.dijagnostike.push({ od: n.od, do: n.do, poruka, tezina: 'upozorenje' });
 

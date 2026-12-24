@@ -30,7 +30,7 @@ class Tip:
         self.isti_kao = None      # испарљива копија и опсег набрајања показују на прави тип
         self.kod_ns = None        # простор имена у коме важе min_kod и max_kod
         self.indeks = None        # низ: тип места
-        self.samo_cita = False    # отворен низ који није „пром“
+        self.samo_cita = False    # отворен низ који није „променљива“
         for k in p:
             setattr(self, k, p[k])
 
@@ -89,7 +89,7 @@ def isparljiv(t):
 
 
 def isti(a, b):
-    """Да ли су типови потпуно исти, као што мора да буде за пром параметар."""
+    """Да ли су типови потпуно исти, као што мора да буде за параметар „променљива“."""
     a, b = pravi(a), pravi(b)
     if a is b or a.v == 'cpp' or b.v == 'cpp':
         return True
@@ -127,7 +127,7 @@ def nasledjuje(a, b):
 
 class Param:
     def __init__(self, prenos, tip, ime='', podrazumevano=None):
-        self.prenos = prenos    # None, 'пром' или 'конст'
+        self.prenos = prenos    # None, 'променљива' или 'конст'
         self.tip = tip
         self.ime = ime
         self.podrazumevano = podrazumevano

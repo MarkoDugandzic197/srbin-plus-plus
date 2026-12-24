@@ -9,7 +9,7 @@ const SABIRANJE = ['+', '-', 'или', 'ексили'];
 const MNOZENJE = ['*', '/', 'дел', 'ост', 'и', 'помл', 'помд', '<<', '>>'];
 const DODELE = [':=', '+=', '-=', '*=', '/='];
 const POTPROGRAMI = ['процедура', 'функција', 'конструктор', 'деструктор', 'оператор'];
-const ODELJCI = ['конст', 'тип', 'пром', 'ознака', ...POTPROGRAMI];
+const ODELJCI = ['конст', 'тип', 'променљива', 'ознака', ...POTPROGRAMI];
 const VIDLJIVOST = ['јавно', 'заштићено', 'приватно'];
 const OPERATORI = ['+', '-', '*', '/', '=', '<>', '<', '<=', '>', '>=', 'дел', 'ост', 'и', 'или', 'не', 'ексили', 'помл', 'помд'];
 // Речи на којима парсер може поново да „ухвати ритам“ после грешке.
@@ -126,11 +126,11 @@ export function parsiraj(tekst) {
       try {
         if (je('конст')) { uzmi(); odeljak(izlaz, konstanta); }
         else if (je('тип')) { uzmi(); odeljak(izlaz, tipDekl); }
-        else if (je('пром')) { uzmi(); odeljak(izlaz, () => promDekl('prom')); }
+        else if (je('променљива')) { uzmi(); odeljak(izlaz, () => promDekl('prom')); }
         else if (ako('ознака')) { const od = kraj(); izlaz.push(cvor('oznake', od, { imena: lista(() => ime('име ознаке')) })); tz(); }
         else if (jeNeki(POTPROGRAMI)) izlaz.push(potprogram(saTelima));
         else if (jeNeki(['почетак', 'крај', 'имплементација']) || tok().vrsta === 'kraj') return izlaz;
-        else baci(`Очекује се декларација (конст, тип, пром, процедура, функција) или „почетак“, а нађено је ${opisTokena()}.`);
+        else baci(`Очекује се декларација (конст, тип, променљива, процедура, функција) или „почетак“, а нађено је ${opisTokena()}.`);
       } catch (g) {
         zabelezi(g);
         const pre = p;
@@ -300,7 +300,7 @@ export function parsiraj(tekst) {
     if (ako(')')) return [];
     const l = lista(() => {
       const od = tok().od;
-      const prenos = ako('пром') ? 'пром' : ako('конст') ? 'конст' : null;
+      const prenos = ako('променљива') ? 'променљива' : ako('конст') ? 'конст' : null;
       const imena = lista(() => ime('име параметра'));
       mora(':', 'и тип параметра');
       const t = je('низ') ? tip() : nazivTipa();
@@ -358,7 +358,7 @@ export function parsiraj(tekst) {
     for (;;) {
       while (ako(';'));
       if (jeNeki([...do_, '.']) || tok().vrsta === 'kraj') return l;
-      if (jeNeki([...POTPROGRAMI, 'пром', 'конст', 'тип', 'имплементација'])) return l; // претходни блок није затворен
+      if (jeNeki([...POTPROGRAMI, 'променљива', 'конст', 'тип', 'имплементација'])) return l; // претходни блок није затворен
       const pre = p;
       try {
         l.push(naredba());

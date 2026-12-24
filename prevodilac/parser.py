@@ -8,7 +8,7 @@ SABIRANJE = ('+', '-', 'или', 'ексили')
 MNOZENJE = ('*', '/', 'дел', 'ост', 'и', 'помл', 'помд', '<<', '>>')
 DODELE = (':=', '+=', '-=', '*=', '/=')
 POTPROGRAMI = ('процедура', 'функција', 'конструктор', 'деструктор', 'оператор')
-ODELJCI = ('конст', 'тип', 'пром', 'ознака') + POTPROGRAMI
+ODELJCI = ('конст', 'тип', 'променљива', 'ознака') + POTPROGRAMI
 VIDLJIVOST = ('јавно', 'заштићено', 'приватно')
 OPERATORI = ('+', '-', '*', '/', '=', '<>', '<', '<=', '>', '>=', 'дел', 'ост', 'и', 'или', 'не', 'ексили', 'помл', 'помд')
 POCECI_NAREDBI = ('почетак', 'ако', 'случај', 'за', 'док', 'понављај', 'са', 'скочи', 'прекини', 'настави', 'изађи', 'цпп', 'асм')
@@ -200,7 +200,7 @@ class Parser:
                     self.odeljak(izlaz, self.konstanta)
                 elif self.ako('тип'):
                     self.odeljak(izlaz, self.tip_dekl)
-                elif self.ako('пром'):
+                elif self.ako('променљива'):
                     self.odeljak(izlaz, lambda: self.prom_dekl('prom'))
                 elif self.ako('ознака'):
                     od = self.kraj()
@@ -212,7 +212,7 @@ class Parser:
                 elif self.je_neki(('почетак', 'крај', 'имплементација')) or self.t.vrsta == 'kraj':
                     return izlaz
                 else:
-                    self.baci('Очекује се декларација (конст, тип, пром, процедура, функција) или „почетак“, а нађено је %s.' % self.opis_tokena())
+                    self.baci('Очекује се декларација (конст, тип, променљива, процедура, функција) или „почетак“, а нађено је %s.' % self.opis_tokena())
             except Greska as g:
                 self.zabelezi(g)
                 pre = self.p
@@ -445,7 +445,7 @@ class Parser:
 
         def jedan():
             od = self.t.od
-            prenos = 'пром' if self.ako('пром') else 'конст' if self.ako('конст') else None
+            prenos = 'променљива' if self.ako('променљива') else 'конст' if self.ako('конст') else None
             imena = self.lista(lambda: self.ime('име параметра'))
             self.mora(':', 'и тип параметра')
             t = self.tip() if self.je('низ') else self.naziv_tipa()
@@ -511,7 +511,7 @@ class Parser:
                 pass
             if self.je_neki(do_) or self.je('.') or self.t.vrsta == 'kraj':
                 return l
-            if self.je_neki(POTPROGRAMI + ('пром', 'конст', 'тип', 'имплементација')):
+            if self.je_neki(POTPROGRAMI + ('променљива', 'конст', 'тип', 'имплементација')):
                 return l
             pre = self.p
             try:

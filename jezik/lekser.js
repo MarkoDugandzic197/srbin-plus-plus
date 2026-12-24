@@ -2,7 +2,7 @@
 // Токен: { vrsta, tekst, vrednost, od, do }   (od/do су места у тексту)
 //   vrsta: 'rec' (резервисана), 'ime' (ћирилично), 'cpp' (латинично, C++ име),
 //          'broj', 'realan', 'niska', 'znak', 'sirovo' (садржај цпп/асм блока), 'kraj'
-import { REZERVISANE, UPUTSTVA } from './reci.js';
+import { REZERVISANE, STARE_RECI, UPUTSTVA } from './reci.js';
 import { pismo, stranoSlovo } from './slova.js';
 
 const ZNACI = ['..', ':=', '<=', '>=', '<>', '<<', '>>', '+=', '-=', '*=', '/=',
@@ -97,7 +97,7 @@ export function leksiraj(tekst) {
   function rec() {
     const od = i;
     while (jeSlovo(tekst[i]) || jeCifra(tekst[i])) i++;
-    const r = tekst.slice(od, i), malo = r.toLowerCase(), p = pismo(r);
+    const r = tekst.slice(od, i), napisano = r.toLowerCase(), malo = Object.hasOwn(STARE_RECI, napisano) ? STARE_RECI[napisano] : napisano, p = pismo(r);
     if (p === 'mesano') {
       const lat = [...r].filter((z) => pismo(z) === 'latinica').join(', ');
       greska(od, i, `„${r}“ меша ћирилицу и латиницу (латинично: ${lat}). Напиши целу реч ћирилицом.`);

@@ -16,9 +16,9 @@ function cppTip(t) {
 }
 function cppParam(param) {
   return param.flatMap((p) => p.imena.map(() => {
-    if (p.tip.v === 'tNiz') return `srb::otvoren_niz<${p.prenos === 'пром' ? '' : 'const '}${cppTip(p.tip.tip)}>`;
+    if (p.tip.v === 'tNiz') return `srb::otvoren_niz<${p.prenos === 'променљива' ? '' : 'const '}${cppTip(p.tip.tip)}>`;
     const t = cppTip(p.tip);
-    if (p.prenos === 'пром' || (p.prenos === 'конст' && klase.has(p.tip.naziv.ime))) return `${t}&`;
+    if (p.prenos === 'променљива' || (p.prenos === 'конст' && klase.has(p.tip.naziv.ime))) return `${t}&`;
     return p.prenos === 'конст' ? `const ${t}&` : t;
   })).join(', ');
 }

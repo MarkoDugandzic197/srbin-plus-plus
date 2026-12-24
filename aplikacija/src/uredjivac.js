@@ -7,7 +7,7 @@ import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap, s
 import { linter, lintGutter, lintKeymap, forceLinting } from '@codemirror/lint';
 import { searchKeymap, highlightSelectionMatches, search } from '@codemirror/search';
 import { tags as t, Tag } from '@lezer/highlight';
-import { REZERVISANE, KONTEKSTUALNE, DIREKTIVE_POTPROGRAMA, TIPOVI, UGRADJENO } from '../../jezik/reci.js';
+import { REZERVISANE, STARE_RECI, KONTEKSTUALNE, DIREKTIVE_POTPROGRAMA, TIPOVI, UGRADJENO } from '../../jezik/reci.js';
 import { otkucaj } from '../../jezik/slova.js';
 import { leksiraj } from '../../jezik/lekser.js';
 import { vidljivi, clanovi, tipIzraza, objasni } from '../../jezik/kontekst.js';
@@ -49,7 +49,7 @@ function jezik(bibliotekaIma) {
       if (m) {
         const r = m[0].toLowerCase();
         if (r === 'цпп' || r === 'асм') st.u = { kraj: r === 'цпп' ? /^крајцпп/i : /^крајасм/i, stil: 'cpp' };
-        if (Object.hasOwn(REZERVISANE, r)) return ['тачно', 'нетачно', 'ништа'].includes(r) ? 'atom' : 'keyword';
+        if (Object.hasOwn(REZERVISANE, r) || Object.hasOwn(STARE_RECI, r)) return ['тачно', 'нетачно', 'ништа'].includes(r) ? 'atom' : 'keyword';
         if (Object.hasOwn(TIPOVI, r) || /^Т[А-ЯЂЈЉЊЋЏ][а-яђјљњћџ]/.test(m[0])) return 'typeName'; // ТИме је по договору тип
         if (uKontekstu(r, s.string.slice(0, s.start), s.string.slice(s.pos))) return 'keyword';
         if (/^[a-z_][a-z0-9_]*$/i.test(r)) return 'cpp';
@@ -94,6 +94,7 @@ export const izgled = EditorView.theme({
   '.cm-completionInfo, .cm-opis': { fontFamily: 'var(--slova)', fontSize: '15px', maxWidth: '380px', padding: '8px 12px', lineHeight: '1.4' },
   '.cm-opis code': { fontFamily: 'var(--kod)', fontSize: '13.5px', color: 'var(--k-biblioteka)', display: 'block', overflowWrap: 'anywhere' },
   '.cm-diagnostic': { fontFamily: 'var(--slova)', fontSize: '15px', padding: '7px 12px', maxWidth: '420px' },
+  '.cm-diagnosticAction': { display: 'block', margin: '6px 0 0', font: 'inherit', fontWeight: '600', padding: '4px 10px', borderRadius: '6px', color: 'var(--na-kucistu)', backgroundColor: 'var(--kuciste)' },
   '.cm-diagnostic-error': { borderLeftColor: 'var(--greska)' },
   '.cm-diagnostic-warning': { borderLeftColor: 'var(--upozorenje)' },
   '.cm-panels': { backgroundColor: 'var(--ploca)', color: 'var(--mastilo)', borderColor: 'var(--crta)' },
@@ -113,7 +114,7 @@ export const srpski = EditorState.phrases.of({
 
 // ---- увлачење ----
 const bezKomentara = (r) => r.replace(/'(?:[^']|'')*'/g, "''").replace(/\{[^}]*\}|\/\/.*$/g, '').trim().toLowerCase();
-const OTVARA = /(^|[^\p{L}])(почетак|понављај|слог|цпп|асм|интерфејс|имплементација)$|^(конст|тип|пром|јавно|приватно|заштићено)$|класа(\([^)]*\))?$|^случај .*од$/u;
+const OTVARA = /(^|[^\p{L}])(почетак|понављај|слог|цпп|асм|интерфејс|имплементација)$|^(конст|тип|променљива|пром|јавно|приватно|заштићено)$|класа(\([^)]*\))?$|^случај .*од$/u;
 const JEDNA = /(^|[^\p{L}])(онда|ради|иначе)$/u;
 const uvlacenje = indentService.of((cx, mesto) => {
   const red = cx.state.doc.lineAt(mesto);
@@ -208,8 +209,8 @@ const SABLONI = [
   ['случај', 'случај ${израз} од\n  ${вредност}: ${};\nкрај;', 'избор међу вредностима'],
   ['процедура', 'процедура ${назив};\nпочетак\n  ${}\nкрај;', 'нова процедура'],
   ['функција', 'функција ${назив}(${х}: ${цео}): ${цео};\nпочетак\n  резултат := ${};\nкрај;', 'нова функција'],
-  ['програм', "програм ${Назив};\n\nкористи осцилоскоп;\n\nпром\n  осц: ТОсцилоскоп;\n\nпочетак\n  осц.направи(800, 600);\n  осц.постави_ограничење_слика(60);\n\n  док осц.отворен ради\n  почетак\n    осц.обриши;\n    ${}\n    осц.прикажи;\n  крај;\nкрај.", 'програм за осцилоскоп'],
-  ['класа', '${ТНазив} = класа(${ТЦртљиво})\n  приватно\n    ${х, у}: реалан;\n  јавно\n    процедура исцртај(пром платно: ТПлатно); преклопљена;\n  крај;', 'нова класа'],
+  ['програм', "програм ${Назив};\n\nкористи осцилоскоп;\n\nпроменљива\n  осц: ТОсцилоскоп;\n\nпочетак\n  осц.направи(800, 600);\n  осц.постави_ограничење_слика(60);\n\n  док осц.отворен ради\n  почетак\n    осц.обриши;\n    ${}\n    осц.прикажи;\n  крај;\nкрај.", 'програм за осцилоскоп'],
+  ['класа', '${ТНазив} = класа(${ТЦртљиво})\n  приватно\n    ${х, у}: реалан;\n  јавно\n    процедура исцртај(променљива платно: ТПлатно); преклопљена;\n  крај;', 'нова класа'],
 ].map(([label, s, detail]) => snippetCompletion(s, { label, detail, type: 'text', boost: 1 }));
 const UVEK = [
   ...SABLONI,
@@ -273,7 +274,7 @@ export function napraviUredjivac({ roditelj, moduli, proveri, priIzmeni, priPome
     linter((view) => {
       provera = proveri(view.state.doc.toString());
       priProveri(provera, view);
-      return provera.dijagnostike.map((d) => ({ from: Math.min(d.od, view.state.doc.length), to: Math.min(d.do, view.state.doc.length), severity: d.tezina === 'greska' ? 'error' : 'warning', message: d.poruka }));
+      return provera.dijagnostike.map((d) => ({ from: Math.min(d.od, view.state.doc.length), to: Math.min(d.do, view.state.doc.length), severity: d.tezina === 'greska' ? 'error' : 'warning', message: d.poruka, actions: d.zameni ? [{ name: 'Замени свуда', apply: () => zameni(d.zameni) }] : [] }));
     }, { delay: 250, needsRefresh: (u) => u.transactions.some((t) => t.effects.some((e) => e.is(ponovo))) }),
     EditorView.contentAttributes.of({ 'aria-label': 'Програм', spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' }),
     EditorView.updateListener.of((u) => {
@@ -284,8 +285,9 @@ export function napraviUredjivac({ roditelj, moduli, proveri, priIzmeni, priPome
   ];
   let pismo = pismoUkljuceno;
   const view = new EditorView({ parent: roditelj, state: EditorState.create({ doc: '', extensions: dodaci(pismo) }) });
+  const zameni = (lista) => view.dispatch({ changes: lista.map((z) => ({ from: z.od, to: z.do, insert: z.tekst })), userEvent: 'input' });
   return {
-    view,
+    view, zameni,
     novoStanje: (tekst) => EditorState.create({ doc: tekst, extensions: dodaci(pismo) }),
     postaviPismo(v) { pismo = v; view.dispatch({ effects: pismoOdeljak.reconfigure(kucanjeDodatak(v)) }); },
     postaviStanje(stanje) {

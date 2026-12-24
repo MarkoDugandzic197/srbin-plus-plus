@@ -1,6 +1,6 @@
 """Лексер: текст програма → токени. Исто што и jezik/lekser.js, а уз то
 извршава упутства {$ако}, {$укључи}, {$заглавље}, {$поравнање} и {$одељак}."""
-from .reci import REZERVISANE, UPUTSTVA
+from .reci import REZERVISANE, STARE_RECI, UPUTSTVA
 from .slova import malo, pismo, strano_slovo, je_slovo, je_cifra
 
 ZNACI2 = ('..', ':=', '<=', '>=', '<>', '<<', '>>', '+=', '-=', '*=', '/=')
@@ -168,6 +168,7 @@ class Lekser:
         self.i = k
         r = self.isecak(od, k)
         m, p = malo(r), pismo(r)
+        m = STARE_RECI.get(m, m)
         if p == 'mesano':
             lat = ', '.join([s for s in r if pismo(s) == 'latinica'])
             self.greska(od, k, '„%s“ меша ћирилицу и латиницу (латинично: %s). Напиши целу реч ћирилицом.' % (r, lat))

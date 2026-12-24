@@ -37,6 +37,7 @@ const slova = [['fira-code', 'Fira Code', 400], ['fira-code', 'Fira Code', 600],
   })).join('\n');
 
 const html = citaj('src/index.html')
+  .replaceAll('LOGO', () => `data:image/png;base64,${readFileSync(new URL('src/logo.png', ovde)).toString('base64')}`)
   .replace('/*STIL*/', () => citaj('src/stil.css').replace('/*SLOVA*/', () => slova))
   .replace('/*PROGRAM*/', () => r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
 const izlaz = new URL(encodeURIComponent('Србин++.html'), ovde);

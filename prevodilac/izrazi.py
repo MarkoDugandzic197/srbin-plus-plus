@@ -441,7 +441,7 @@ class Izrazi:
         if a.tip.ispar and not el.ispar:
             el = self.isparljiv(el)
         return Izr('%s[%s]' % (u_zagradi(a, P_IME), kod), el, lv=True if t.v == 'pok' else a.lv and not (t.v == 'otvoren' and t.samo_cita),
-                   zasto=a.zasto or 'Низ је дат само за читање. Да би могао да се мења, параметар мора да буде „пром“.',
+                   zasto=a.zasto or 'Низ је дат само за читање. Да би могао да се мења, параметар мора да буде „променљива“.',
                    prost=a.prost and x.prost, pak=a.pak, stalno=a.stalno and x.stalno)
 
     def i_adresa(self, e, cilj):
@@ -591,7 +591,7 @@ class Izrazi:
         t = pravi(p.tip)
         if t.v == 'otvoren':
             return self.otvoreni(p, t, a)
-        if p.prenos != 'пром' and not (p.prenos == 'конст' and t.v == 'klasa'):
+        if p.prenos != 'променљива' and not (p.prenos == 'конст' and t.v == 'klasa'):
             return self.za_tip(a, p.tip)
         x = self.vrednost(a)
         ta = pravi(x.tip)
@@ -600,16 +600,16 @@ class Izrazi:
         if not x.lv:
             self.greska(a, x.zasto or 'Овде мора да стоји променљива, јер потпрограм може да је промени.')
         if x.pak and ta.v != 'cpp':
-            self.greska(a, 'Поље пакованог слога не може да се преда као „пром“. Препиши га прво у обичну променљиву.')
+            self.greska(a, 'Поље пакованог слога не може да се преда као „променљива“. Препиши га прво у обичну променљиву.')
         if x.tip.ispar and not p.tip.ispar:
-            self.greska(a, 'Испарљива променљива не може да се преда као „пром“.')
+            self.greska(a, 'Испарљива променљива не може да се преда као „променљива“.')
         return x.kod
 
     def otvoreni(self, p, t, a):
         x = self.vrednost(a)
         ta = pravi(x.tip)
         if x.elementi is not None:
-            if p.prenos == 'пром':
+            if p.prenos == 'променљива':
                 self.greska(a, 'Овде мора да стоји променљива.')
             el = []
             for u, v, c in x.elementi:
@@ -623,7 +623,7 @@ class Izrazi:
             return x.kod
         if ta.v not in ('niz', 'otvoren') or not isti(ta.nad, t.nad):
             self.greska(a, 'Овде треба низ од „%s“, а ово је %s.' % (opis(t.nad), opis(x.tip)))
-        if p.prenos == 'пром' and (not x.lv or (ta.v == 'otvoren' and ta.samo_cita)):
+        if p.prenos == 'променљива' and (not x.lv or (ta.v == 'otvoren' and ta.samo_cita)):
             self.greska(a, x.zasto or 'Овај низ је дат само за читање.')
         return u_float(x.kod)
 
@@ -896,7 +896,7 @@ class Izrazi:
                     kod = []
                     for i in range(len(x)):
                         p = o.podr.param[i]
-                        if p.prenos == 'пром' and not x[i].lv:
+                        if p.prenos == 'променљива' and not x[i].lv:
                             self.greska(cvorovi[i], x[i].zasto or 'Овде мора да стоји променљива.')
                         kod.append(Izr(self.prilagodi(x[i], p.tip, cvorovi[i]), p.tip, x[i].prio))
                     o.koriscen = True

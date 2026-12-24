@@ -21,7 +21,7 @@ const mreza = (n) => n.toLocaleString('sr-Cyrl');
 const oblik = (n, jedan, dva, pet) => (n % 10 === 1 && n % 100 !== 11 ? jedan : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? dva : pet);
 
 // ---- документи ----
-const PRAZAN = "програм Игра;\n\nкористи осцилоскоп;\n\nпром\n  осц: ТОсцилоскоп;\n\nпочетак\n  осц.направи(800, 600);\n  осц.постави_ограничење_слика(60);\n\n  док осц.отворен ради\n  почетак\n    осц.обриши;\n    \n    осц.прикажи;\n  крај;\nкрај.\n";
+const PRAZAN = "програм Игра;\n\nкористи осцилоскоп;\n\nпроменљива\n  осц: ТОсцилоскоп;\n\nпочетак\n  осц.направи(800, 600);\n  осц.постави_ограничење_слика(60);\n\n  док осц.отворен ради\n  почетак\n    осц.обриши;\n    \n    осц.прикажи;\n  крај;\nкрај.\n";
 let dokumenti = [], aktivan = null, sledeci = 1;
 
 const cist = (t) => t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
@@ -172,8 +172,8 @@ const u = napraviUredjivac({
     $('problemi').replaceChildren(...p.dijagnostike.slice(0, 200).map((d) => {
       const b = document.createElement('button'); b.dataset.t = d.tezina;
       const r = document.createElement('b'), o = document.createElement('span');
-      r.textContent = `Ред ${d.modul ? d.red : view.state.doc.lineAt(Math.min(d.od, view.state.doc.length)).number}`; o.textContent = d.poruka;
-      b.append(r, o); b.onclick = () => idiNaGresku(d);
+      r.textContent = `Ред ${d.modul ? d.red : view.state.doc.lineAt(Math.min(d.od, view.state.doc.length)).number}`; o.textContent = d.zameni ? `${d.poruka} Кликни да се замени свуда.` : d.poruka;
+      b.append(r, o); b.onclick = () => (d.zameni ? u.zameni(d.zameni) : idiNaGresku(d));
       return b;
     }));
   },
@@ -346,6 +346,18 @@ $('podsetnik-dugme').onclick = () => podsetnik($('podsetnik-dugme').ariaExpanded
 podsetnik(!uzak.matches && (pamti.citaj('podsetnik') ?? true));
 uzak.onchange = () => podsetnik(!uzak.matches && (pamti.citaj('podsetnik') ?? true));
 
+// ---- светла и тамна тема ----
+// Док корисник не изабере, важи тема система (или странице у којој је апликација).
+const koren = document.documentElement, sistemTamno = matchMedia('(prefers-color-scheme: dark)');
+const tamno = () => (koren.dataset.tema ?? koren.dataset.theme ?? (sistemTamno.matches ? 'dark' : 'light')) === 'dark';
+function osveziTemu() {
+  $('tema').title = tamno() ? 'Пређи на светлу тему' : 'Пређи на тамну тему';
+  $('tema').ariaLabel = $('tema').title;
+}
+$('tema').onclick = () => { koren.dataset.tema = tamno() ? 'light' : 'dark'; pamti.pisi('tema', koren.dataset.tema); osveziTemu(); };
+sistemTamno.onchange = osveziTemu;
+osveziTemu();
+
 // ---- дугмад и пречице ----
 $('nova').onclick = () => prikazi(dodaj({ tekst: PRAZAN }));
 $('otvori').onclick = otvori;
@@ -370,7 +382,6 @@ addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files'
 addEventListener('drop', async (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); otvorene(await procitaj(e.dataTransfer.files)); } }, true);
 
 // ---- покретање ----
-$('znak-trag').setAttribute('d', 'M' + Array.from({ length: 121 }, (_, i) => { const t = (i / 60) * Math.PI; return `${(16 + 11 * Math.sin(3 * t + 0.5)).toFixed(1)} ${(13 + 8 * Math.sin(2 * t)).toFixed(1)}`; }).join('L'));
 const zapamceno = pamti.citaj('dokumenti');
 if (zapamceno?.dokumenti?.length) { for (const d of zapamceno.dokumenti) dodaj(d); prikazi(dokumenti[zapamceno.aktivan] ?? dokumenti[0]); }
 else { const [ime, p] = Object.entries(PRIMERI)[1]; prikazi(dodaj({ ime: `${ime}.txt`, tekst: p.tekst })); }

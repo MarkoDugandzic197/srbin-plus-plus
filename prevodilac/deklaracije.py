@@ -516,14 +516,14 @@ class Deklaracije:
             t = self.razresi(p.tip)
             k = pravi(t)
             if k.v == 'otvoren':
-                k.samo_cita = p.prenos != 'пром'
+                k.samo_cita = p.prenos != 'променљива'
             elif p.prenos is None:
                 self.potpun(t, p.tip)
                 self.proveri_apstraktnu(t, p.tip)
             podr = None
             if p.vrednost is not None:
-                if p.prenos == 'пром':
-                    self.greska(p.vrednost, 'Параметар „пром“ не може да има подразумевану вредност.')
+                if p.prenos == 'променљива':
+                    self.greska(p.vrednost, 'Параметар „променљива“ не може да има подразумевану вредност.')
                 podr = u_float(self.vrednost_u(p.vrednost, t))
             elif param and param[-1].podrazumevano is not None:
                 self.greska(p, 'После параметра са подразумеваном вредношћу и остали морају да је имају.')
@@ -535,7 +535,7 @@ class Deklaracije:
 
     def tip_parametra(self, p):
         kod, v = self.cpp_tip(p.tip), pravi(p.tip).v
-        if p.prenos == 'пром' and v != 'otvoren':
+        if p.prenos == 'променљива' and v != 'otvoren':
             return kod + '&'
         if p.prenos == 'конст':
             if v == 'klasa':
@@ -709,10 +709,10 @@ class Deklaracije:
             lista = self.zaglavlje_param(param, prva, simboli)
             veze = []
             if 'прекид' in s.podr.direktive:
-                # HAL својим повратним функцијама шаље показивач, а у програму је то обичан „пром“ параметар.
+                # HAL својим повратним функцијама шаље показивач, а у програму је то обичан параметар „променљива“.
                 delovi = lista.split(', ')
                 for i in range(len(param)):
-                    if param[i].prenos == 'пром':
+                    if param[i].prenos == 'променљива':
                         t, q = self.cpp_tip(param[i].tip), simboli[i]
                         delovi[i] = '%s* %s_p' % (t, q.cpp)
                         veze.append(('%s%s& %s = *%s_p;' % (self.mozda([q]), t, q.cpp, q.cpp), d.od))

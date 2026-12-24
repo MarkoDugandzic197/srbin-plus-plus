@@ -249,13 +249,13 @@ export function napraviSlanje({ $, pamti, pitaj, uPrevod, skicaOd, priGresci }) 
   return { posalji };
 }
 
-/** Икона инсталиране апликације: Лисажуова фигура са логотипа. */
-function ikonica(desktop) {
-  const k = Object.assign(document.createElement('canvas'), { width: 256, height: 256 }), c = k.getContext('2d');
-  c.fillStyle = '#1f5878'; c.beginPath(); c.roundRect(0, 0, 256, 256, 56); c.fill();
-  c.fillStyle = '#0e1f1b'; c.strokeStyle = '#f4f1e6'; c.lineWidth = 9; c.beginPath(); c.roundRect(28, 48, 200, 160, 30); c.fill(); c.stroke();
-  c.strokeStyle = '#7dffc4'; c.lineWidth = 9; c.lineJoin = 'round'; c.beginPath();
-  for (let i = 0; i <= 240; i++) { const t = (i / 120) * Math.PI; c.lineTo(128 + 74 * Math.sin(3 * t + 0.5), 128 + 54 * Math.sin(2 * t)); }
-  c.closePath(); c.stroke();
-  desktop.app.dock.setIcon(k.toDataURL('image/png')).catch(() => {});
+/** Икона инсталиране апликације: логотип на квадрату. */
+async function ikonica(desktop) {
+  const logo = document.getElementById('logo'), k = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  try {
+    await logo.decode();
+    const v = (250 * logo.naturalHeight) / logo.naturalWidth;
+    k.getContext('2d').drawImage(logo, 3, (256 - v) / 2, 250, v);
+    await desktop.app.dock.setIcon(k.toDataURL('image/png'));
+  } catch { /* остаје обична икона */ }
 }

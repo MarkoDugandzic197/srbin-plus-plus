@@ -11,7 +11,7 @@ const spisak = ['README.md', ...fs.readdirSync(path.join(koren, 'dokumentacija')
 const omotaj = (kod) => {
   const prva = kod.match(/^\s*(?:\{[^$][^}]*\}\s*)?([\p{L}]+)/u)?.[1];
   if (['програм', 'модул'].includes(prva)) return { kod, ceo: true };
-  if (['тип', 'конст', 'пром', 'функција', 'процедура', 'оператор', 'користи'].includes(prva)) return { kod: `програм П;\n${kod}\nпочетак крај.` };
+  if (['тип', 'конст', 'променљива', 'функција', 'процедура', 'оператор', 'користи'].includes(prva)) return { kod: `програм П;\n${kod}\nпочетак крај.` };
   return { kod: `програм П;\nпочетак\n${kod}\nкрај.` };
 };
 

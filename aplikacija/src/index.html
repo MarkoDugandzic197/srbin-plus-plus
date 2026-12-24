@@ -7,11 +7,13 @@
 <meta name="claude:search" content="Уређивач и преводилац за програмски језик Србин++, који има структуру Паскала, али је на српској ћирилици. Програм се преводи у C++ за STM32CubeIDE или Arduino IDE (STM32duino), код се преузима, а из инсталиране апликације шаље право на плочу NUCLEO-H533RE. Садржи подсетник за језик и библиотеку за аналогни осцилоскоп. Code editor, compiler, upload, Serbian Cyrillic Pascal.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="icon" type="image/png" href="LOGO">
+<script>try { const t = JSON.parse(localStorage.getItem('srbin.tema')); if (t) document.documentElement.dataset.tema = t; } catch { /* важи тема система */ }</script>
 <style>/*STIL*/</style>
 </head>
 <body>
 <header>
-  <h1><svg viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="1" width="30" height="24" rx="5"/><path id="znak-trag"/></svg>Србин<span>++</span></h1>
+  <h1><img id="logo" src="LOGO" alt="">Србин<span>++</span></h1>
   <nav aria-label="Датотека">
     <button id="nova">Нова</button>
     <button id="otvori">Отвори</button>
@@ -21,6 +23,10 @@
   </nav>
   <div class="desno">
     <button id="pismo" role="switch" aria-checked="true" title="Кад је укључено, латинична тастатура куца ћирилицу (F2)"><i></i><span>Куцај ћирилицом</span></button>
+    <button id="tema">
+      <svg class="sunce" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="mesec" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7z"/></svg>
+    </button>
     <button id="podsetnik-dugme" aria-expanded="true">Подсетник</button>
   </div>
 </header>

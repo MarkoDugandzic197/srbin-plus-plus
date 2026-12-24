@@ -85,10 +85,10 @@ test('погрешне наредбе добијају јасну поруку �
   const okvir = (n) => `програм П; користи плоча;
 тип ТБоја = (Црвена, Зелена, Плава); ТОбј = класа приватно тајно: цео; јавно процедура ради_нешто; крај;
 конст ТРИ = 3;
-пром а, б: цео; р: реалан; т: логички; с: ниска; м: бајт; низови: низ[1..5] од цео; боја: ТБоја; обј: ТОбј;
+променљива а, б: цео; р: реалан; т: логички; с: ниска; м: бајт; низови: низ[1..5] од цео; боја: ТБоја; обј: ТОбј;
 процедура ТОбј.ради_нешто; почетак крај;
 функција збир(а, б: цео): цео; почетак резултат := а + б; крај;
-процедура попут(пром а: цео); почетак а := 1; крај;
+процедура попут(променљива а: цео); почетак а := 1; крај;
 почетак
 ${n};
 крај.`;
@@ -114,9 +114,9 @@ test('сваки ред C++ блока зна свој ред у програм�
 });
 
 test('прекиди и HAL-ове повратне функције имају C++ потпис који HAL очекује', () => {
-  const t = `програм П; користи плоча; пром к: испарљив цео;
+  const t = `програм П; користи плоча; променљива к: испарљив цео;
 процедура дугме; прекид 'EXTI13_IRQHandler'; почетак HAL_GPIO_EXTI_IRQHandler(GPIO_PIN_13); крај;
-процедура откуцај(пром т: TIM_HandleTypeDef); прекид 'HAL_TIM_PeriodElapsedCallback'; почетак ако т.Instance = TIM3 онда увећај(к); крај;
+процедура откуцај(променљива т: TIM_HandleTypeDef); прекид 'HAL_TIM_PeriodElapsedCallback'; почетак ако т.Instance = TIM3 онда увећај(к); крај;
 почетак HAL_TIM_Base_Start_IT(@htim3); крај.`;
   const [r] = python([prevedi(t, 'arduino')]), d = (ime) => r.datoteke.find((x) => x.ime === ime)?.tekst ?? '';
   assert.deepEqual(r.greske, []);
@@ -157,11 +157,11 @@ test('у апликацији (MicroPython) превод је исти као у
   const izvori = Object.fromEntries(fs.readdirSync(path.join(koren, 'prevodilac')).filter((f) => f.endsWith('.py') && f !== '__main__.py').map((f) => [f, citaj(`prevodilac/${f}`)]));
   const prevodi = await pokreniPrevodilac(loadMicroPython, fs.readFileSync(path.join(mpy, 'micropython.wasm')), izvori);
   const bodovi = { бодови: citaj('testovi/prevodilac/бодови.txt') };
-  const zadaci = [...primeri.map(([, t]) => t), citaj('testovi/prevodilac/све.txt'), citaj('testovi/prevodilac/имена.txt'), "програм П; пром а: цео; почетак а := 'б'; в := 1; крај."]
+  const zadaci = [...primeri.map(([, t]) => t), citaj('testovi/prevodilac/све.txt'), citaj('testovi/prevodilac/имена.txt'), "програм П; променљива а: цео; почетак а := 'б'; в := 1; крај."]
     .flatMap((t) => [prevedi(t, 'arduino', bodovi), prevedi(t, 'kocka', bodovi)]);
   python(zadaci).forEach((r, i) => assert.deepEqual(prevodi(zadaci[i].tekst, zadaci[i].cilj, zadaci[i].moduli), r));
   // Превише угнежђених заграда не обара преводилац.
-  const duboko = prevodi(`програм П; пром а: цео; почетак а := ${'('.repeat(4000)}1${')'.repeat(4000)}; крај.`, 'arduino', TEKSTOVI);
+  const duboko = prevodi(`програм П; променљива а: цео; почетак а := ${'('.repeat(4000)}1${')'.repeat(4000)}; крај.`, 'arduino', TEKSTOVI);
   assert.match(duboko.greske[0].poruka, /превише угнежђених/);
   assert.equal(prevodi(primeri[0][1], 'arduino', TEKSTOVI).uredu, true);
 });

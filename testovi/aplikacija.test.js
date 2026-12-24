@@ -122,7 +122,7 @@ test('апликација', opcije, async (t) => {
     t.test('грешке се виде у статусној траци, а клик води на ред', async () => {
       const p = await strana();
       await p.isprazni();
-      await p.keyboard.insertText("програм П;\nпром\n  а: цео;\nпочетак\n  а := 1\n  а := бројка;\nкрај.");
+      await p.keyboard.insertText("програм П;\nпроменљива\n  а: цео;\nпочетак\n  а := 1\n  а := бројка;\nкрај.");
       await p.cekaj();
       assert.match(await p.textContent('#stanje'), /1 грешка, 1 упозорење/);
       await p.click('#stanje');
@@ -133,7 +133,7 @@ test('апликација', opcije, async (t) => {
     t.test('допуњавање нуди чланове објекта после тачке', async () => {
       const p = await strana();
       await p.isprazni();
-      await p.keyboard.insertText('програм П;\nкористи осцилоскоп;\nпром\n  осц: ТОсцилоскоп;\nпочетак\n  осц');
+      await p.keyboard.insertText('програм П;\nкористи осцилоскоп;\nпроменљива\n  осц: ТОсцилоскоп;\nпочетак\n  осц');
       await p.cekaj();
       await p.keyboard.type('.pri');
       await p.waitForSelector('.cm-tooltip-autocomplete >> text=прикажи');
@@ -239,7 +239,7 @@ test('апликација', opcije, async (t) => {
     t.test('грешке преводиоца се виде код програма и нестају кад се исправе', async () => {
       const p = await strana();
       await p.isprazni();
-      await p.keyboard.insertText("програм П;\nпром\n  а: цео;\nпочетак\n  а := 'текст';\nкрај.\n");
+      await p.keyboard.insertText("програм П;\nпроменљива\n  а: цео;\nпочетак\n  а := 'текст';\nкрај.\n");
       await p.cekaj();
       assert.equal(await p.textContent('#stanje'), 'Нема грешака у писању'); // брза провера не гледа типове
       await p.click('#na-cpp');
@@ -316,6 +316,35 @@ test('апликација', opcije, async (t) => {
       assert.equal(await p.evaluate(() => window.lazno.poslato), 'а\n');
       await p.click('#monitor');
       await p.waitForSelector('#izlaz-stanje >> text=заустављен');
+      await p.kraj();
+    }),
+    t.test('светла и тамна тема: прво системска, па изабрана, и памти се', async () => {
+      const p = await strana({ colorScheme: 'dark' });
+      const papir = () => p.evaluate(() => getComputedStyle(document.querySelector('.cm-editor')).backgroundColor);
+      const tamna = await papir();
+      assert.equal(await p.getAttribute('#tema', 'title'), 'Пређи на светлу тему');
+      await p.click('#tema');
+      const svetla = await papir();
+      assert.notEqual(svetla, tamna);
+      await p.reload(); await p.waitForSelector('.cm-content');
+      assert.equal(await papir(), svetla);
+      await p.click('#tema');
+      assert.equal(await papir(), tamna);
+      assert.ok(await p.evaluate(() => document.getElementById('logo').naturalWidth) > 100);
+      await p.kraj();
+    }),
+    t.test('стара реч „пром“ ради и једним кликом се мења свуда', async () => {
+      const p = await strana();
+      await p.isprazni();
+      await p.keyboard.insertText('програм П;\nпром а: цео;\nпроцедура н(пром б: цео);\nпочетак б := 1; крај;\nпочетак\n  н(а);\nкрај.\n');
+      await p.cekaj();
+      assert.equal(await p.textContent('#stanje'), '1 упозорење');
+      await p.click('#prevedi');
+      await p.waitForSelector('#cpp:not([hidden]) .cm-line');
+      await p.click('#na-srbin'); await p.click('#stanje'); await p.click('#problemi button');
+      await p.cekaj();
+      assert.equal(await p.tekst(), 'програм П;\nпроменљива а: цео;\nпроцедура н(променљива б: цео);\nпочетак б := 1; крај;\nпочетак\n  н(а);\nкрај.\n');
+      assert.equal(await p.textContent('#stanje'), 'Нема грешака у писању');
       await p.kraj();
     }),
     t.test('инсталирана страница (Claude „desktop“) тражи дозволу, па шаље на плочу', async () => {
